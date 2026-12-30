@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El Dial</title>
+<style>
+:root{--caja:#12312b;--caja2:#1b443b;--linea:#3b6a5e;--crema:#f5ecd5;--tenue:#b3c8bb;--ambar:#f6c768;--ambar2:#e59a38;--tinta:#2a1605;--aguja:#cf2a1b;
+--cond:"Avenir Next Condensed","Arial Narrow",sans-serif;--txt:"Avenir Next","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{font-size:clamp(11px,min(1.05vw,1.85vh),40px)}
+body{min-height:100vh;background:var(--caja);color:var(--crema);font-family:var(--txt);display:flex;flex-direction:column}
+#app{flex:1;display:flex;flex-direction:column;padding:1.6rem 2.4rem;gap:1.4rem}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--linea);background:var(--caja2);border-radius:.6rem;padding:.7rem 1.3rem;font-weight:600;font-size:1.25rem}
+button:hover:not(:disabled){border-color:var(--ambar)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ambar);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+button.pri{background:var(--ambar);border-color:var(--ambar);color:var(--tinta)}
+button.pri:hover{background:#ffdb8d}
+button.min{background:none;border-color:transparent;color:var(--tenue);font-size:1rem;padding:.4rem .7rem}
+kbd{font:600 .8em var(--txt);opacity:.65;margin-left:.5em}
+h1{font:700 5.4rem/1 var(--cond);letter-spacing:-.02em}
+h2{font:700 2.6rem/1.1 var(--cond)}
+.barra{display:flex;align-items:center;justify-content:space-between}
+.marca{font:700 1.7rem var(--cond)}
+/* marcador */
+.equipos{display:flex;gap:.8rem;flex-wrap:wrap}
+.eq{flex:1 1 0;min-width:9rem;padding:.7rem 1rem;border-radius:.6rem;background:var(--caja2);border:3px solid transparent}
+.eq.act{border-color:var(--ambar)}
+.eq b{display:block;font-size:1.35rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq .pts{display:flex;justify-content:space-between;align-items:center;font:700 1.9rem var(--cond)}
+.pilas{display:flex;gap:.25rem}
+.pilas i{width:.65rem;height:1.4rem;border-radius:.15rem;border:2px solid var(--ambar);opacity:.35}.pilas i.on{background:var(--ambar);opacity:1}
+/* dial */
+.dial{position:relative;display:flex;align-items:stretch;height:22rem;border-radius:1.2rem;padding:0 1rem;color:var(--tinta);
+background:radial-gradient(ellipse at 50% 45%,#ffe3a0,var(--ambar) 45%,var(--ambar2));border:.6rem solid #0a201c;box-shadow:0 0 5rem #f6c76838}
+.dial::before,.dial::after{content:"";position:absolute;left:1rem;right:1rem;height:1.5rem;background:repeating-linear-gradient(90deg,#2a160599 0 2px,transparent 2px 1rem);pointer-events:none}
+.dial::before{top:0}.dial::after{bottom:0}
+.carta{flex:3 1 0;min-width:0;max-width:17rem;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 .2rem}
+.carta strong{font:700 clamp(2.1rem,var(--ta),4.6rem)/1 var(--cond);font-variant-numeric:tabular-nums}
+.carta span{font-size:1.1rem;line-height:1.2;margin-top:.3rem;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.carta em{font-style:normal;font-size:1rem;line-height:1.2;margin-top:.2rem;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.carta img{width:min(88%,7.6rem);aspect-ratio:1;object-fit:cover;margin:0 auto .5rem;border-radius:.35rem;box-shadow:0 .2rem .6rem #0005}
+.carta.nueva{background:#fff4d3;box-shadow:0 0 0 .2rem var(--tinta);margin:1.7rem .2rem;border-radius:.6rem}
+.hueco{position:relative;flex:1 1 0;min-width:1.6rem;border:0;border-radius:0;background:none;padding:0}
+.hueco:hover:not(:disabled){background:#fff5}.hueco:disabled{opacity:1}
+.hueco .aguja{position:absolute;left:50%;top:-.6rem;bottom:-.6rem;width:.45rem;margin-left:-.22rem;background:var(--ag,var(--aguja));border-radius:.2rem;box-shadow:.2rem 0 .4rem #0004}
+.hueco .et{position:absolute;left:50%;top:-2.3rem;transform:translateX(-50%);background:var(--ag,var(--aguja));color:#fff;font-size:1rem;padding:.15rem .6rem;border-radius:.3rem;white-space:nowrap;z-index:2}
+.eje{display:flex;justify-content:space-between;font-size:1.1rem;color:var(--tenue);margin-top:.6rem}
+.medio{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1.7rem}
+.frase{font:700 3.2rem/1.1 var(--cond);text-align:center;text-wrap:balance}
+.sub{text-align:center;color:var(--tenue);font-size:1.4rem;margin-top:.4rem}
+.mandos{display:flex;gap:.9rem;justify-content:center;flex-wrap:wrap;align-items:center}
+.tiempo{height:.5rem;background:#0a201c;border-radius:1rem;overflow:hidden;width:min(40rem,60vw);margin:0 auto}.tiempo i{display:block;height:100%;background:var(--ambar);width:0}
+.res{display:flex;gap:2.4rem;align-items:center;justify-content:center}
+.res img{width:13rem;height:13rem;border-radius:.6rem;background:var(--caja2)}
+.res .anio{font:700 9rem/.85 var(--cond);color:var(--ambar);font-variant-numeric:tabular-nums}
+.res .tit{font:700 2.8rem/1.1 var(--cond);max-width:46rem}.res .art{font-size:1.6rem;color:var(--tenue)}
+.ver{font-size:1.5rem;font-weight:600;margin-top:.5rem}
+.aviso{text-align:center;font-size:1.3rem;color:var(--ambar)}
+.medio.r{gap:1.1rem}.medio.r .dial{height:18.5rem}.medio.r .carta img{width:min(88%,5.4rem)}.medio.r .carta.nueva{margin:1.6rem .2rem}.medio.r .res img{width:9.8rem;height:9.8rem}
+/* inicio */
+.ini{display:grid;grid-template-columns:1.1fr 1fr;gap:4rem;align-items:center;flex:1;max-width:92rem;margin:0 auto;width:100%}
+.ini p{font-size:1.45rem;line-height:1.5;max-width:34em}.ini ol{font-size:1.35rem;line-height:1.45;padding-left:1.4em;margin-top:1.4rem}.ini li{margin-bottom:.6rem}
+.panel{background:var(--caja2);border-radius:1.2rem;padding:2rem;display:flex;flex-direction:column;gap:1.3rem}
+.panel label,.lab{font-weight:600;font-size:1.15rem}
+.nom{display:flex;gap:.6rem;margin-top:.5rem}
+input,select{width:100%;background:var(--caja);border:2px solid var(--linea);border-radius:.5rem;padding:.6rem .9rem;font-size:1.25rem}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.fin{display:flex;flex-direction:column;gap:2rem;justify-content:center;flex:1}
+@media(max-width:800px){html{font-size:13px}.ini{grid-template-columns:1fr;gap:2rem}.dial{overflow-x:auto;overflow-y:hidden}.carta{min-width:6rem}.hueco{min-width:2.6rem}.hueco .aguja{top:0;bottom:0}.hueco .et{top:.2rem}.res{flex-direction:column;text-align:center}}
+</style></head><body><div id="app"></div>
+<script src="canciones.js"></script>
+<script>
+const $=document.getElementById('app'),COL=['#cf2a1b','#1f5fa8','#7a2f8f','#1d7a45','#a34700','#0f6f78','#a61e5b','#4d4d4d'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem('dial-'+k))??d}catch{return d}};
+const guarda=(k,v)=>{try{localStorage.setItem('dial-'+k,JSON.stringify(v))}catch{}};
+const S=id=>CANCIONES.find(c=>c.id===id);
+let conf=lee('conf',{equipos:['Equipo 1','Equipo 2'],meta:8,mezcla:'todo',desde:1950,hasta:2029}),E=null,hist=[],aviso='';
+const MAXP=5,audio=new Audio();audio.preload='auto';
+
+/* ---------- música ---------- */
+let pedido=0;
+function suena(){const s=S(E.cur),n=++pedido;aviso='';audio.src=s.p;audio.play().catch(e=>{if(e.name==='NotAllowedError'&&n===pedido){aviso='Pulsa «Escuchar» para que suene.';pinta()}});
+  audio.onerror=()=>{if(n!==pedido)return;audio.onerror=()=>falla(n);
+    // Si Apple ha movido el archivo, se pide la dirección nueva.
+    const cb='dial_'+n;window[cb]=r=>{delete window[cb];if(n!==pedido)return;const p=r.results?.[0]?.previewUrl;if(p&&p!==s.p){audio.src=p;audio.play().catch(()=>{})}else falla(n)};
+    const j=document.createElement('script');j.src='https://itunes.apple.com/lookup?country=es&id='+s.id+'&callback='+cb;j.onerror=()=>falla(n);j.onload=()=>j.remove();document.head.append(j)}}
+function falla(n){if(n!==pedido)return;aviso='Esta canción no carga. Comprueba el wifi o cámbiala: no gasta pila.';E.gratis=true;pinta()}
+function alterna(){if(audio.paused){if(audio.ended)audio.currentTime=0;audio.play().catch(()=>{})}else audio.pause()}
+function repite(){audio.currentTime=0;audio.play().catch(()=>{})}
+for(const e of['play','pause','ended'])audio.addEventListener(e,()=>{const b=document.getElementById('bplay');if(b)b.firstChild.textContent=audio.paused?'Escuchar':'Pausa'});
+audio.addEventListener('timeupdate',()=>{const t=document.getElementById('t');if(t)t.style.width=100*audio.currentTime/(audio.duration||30)+'%'});
+
+/* ---------- reglas ---------- */
+const act=()=>E.eq[E.turno];
+const cabe=(cartas,pos,y)=>(pos===0||S(cartas[pos-1]).y<=y)&&(pos===cartas.length||y<=S(cartas[pos]).y);
+const mete=(cartas,id)=>{let i=cartas.findIndex(c=>S(c).y>S(id).y);cartas.splice(i<0?cartas.length:i,0,id)};
+function saca(){const f=c=>(conf.mezcla==='todo'||c.l===conf.mezcla)&&c.y>=conf.desde&&c.y<=conf.hasta;
+  const mesa=new Set([...E.eq.flatMap(e=>e.c),E.cur]);let usadas=new Set(lee('usadas',[]));
+  let p=CANCIONES.filter(c=>f(c)&&!usadas.has(c.id)&&!mesa.has(c.id));
+  if(!p.length){usadas=new Set();p=CANCIONES.filter(c=>f(c)&&!mesa.has(c.id))}
+  if(!p.length)p=CANCIONES.filter(c=>!mesa.has(c.id));
+  const s=p[Math.random()*p.length|0];usadas.add(s.id);guarda('usadas',[...usadas]);return s.id}
+function foto(){hist.push(JSON.stringify(E));if(hist.length>30)hist.shift()}
+function cambia(fn){foto();fn();guarda('partida',E);pinta()}
+function empieza(){E={eq:conf.equipos.map(n=>({n,p:2,c:[]})),meta:conf.meta,turno:0,cur:null};for(const e of E.eq)e.c.push(saca());hist=[];ronda()}
+function ronda(){Object.assign(E,{cur:saca(),fase:'coloca',steals:[],st:null,gratis:false,bonus:false,gana:null});E.pos=act().c.length>>1;guarda('partida',E);suena();pinta()}
+function otra(){if(!E.gratis&&act().p<1)return;foto();if(!E.gratis)act().p--;ronda()}
+const ocupados=()=>[E.pos,...E.steals.map(s=>s.pos)];
+const pueden=()=>E.eq.map((e,i)=>i).filter(i=>i!==E.turno&&E.eq[i].p>0&&!E.steals.some(s=>s.t===i));
+function fija(){cambia(()=>{if(pueden().length&&act().c.length+1>ocupados().length)E.fase='interfiere';else resuelve()})}
+function interfiere(t){cambia(()=>{E.st=t;E.sp=[...Array(act().c.length+1).keys()].find(i=>!ocupados().includes(i))})}
+function fijaInt(){cambia(()=>{E.eq[E.st].p--;E.steals.push({t:E.st,pos:E.sp});E.st=null})}
+function resuelve(){const y=S(E.cur).y,c=act().c;E.fase='resultado';E.st=null;
+  E.gana=cabe(c,E.pos,y)?E.turno:(E.steals.find(s=>cabe(c,s.pos,y))?.t??null);if(E.gana!==null)mete(E.eq[E.gana].c,E.cur)}
+function bonus(){cambia(()=>{E.bonus=true;act().p=Math.min(MAXP,act().p+1)})}
+function sigue(){foto();if(E.gana!==null&&E.eq[E.gana].c.length>=E.meta){E.fase='fin';audio.pause();guarda('partida',null);return pinta()}
+  E.turno=(E.turno+1)%E.eq.length;ronda()}
+function deshace(){if(!hist.length)return;const antes=E.cur;E=JSON.parse(hist.pop());guarda('partida',E);if(E.cur!==antes)suena();pinta()}
+function mueve(d){const n=act().c.length;if(E.fase==='coloca')E.pos=Math.max(0,Math.min(n,E.pos+d));
+  else if(E.st!==null){let p=E.sp+d;while(p>=0&&p<=n&&ocupados().includes(p))p+=d;if(p<0||p>n)return;E.sp=p}else return;guarda('partida',E);pinta()}
+function elige(i){if(E.fase==='coloca')E.pos=i;else if(E.st!==null&&!ocupados().includes(i))E.sp=i;guarda('partida',E);pinta()}
+
+/* ---------- pantalla ---------- */
+function dial(cartas,vivo){const ag=i=>{if(!vivo)return'';let o='';const m=(t,x)=>`<i class="aguja" style="--ag:${COL[t]}"></i><span class="et" style="--ag:${COL[t]}">${esc(x)}</span>`;
+    if(E.pos===i)o+=m(E.turno,act().n);for(const s of E.steals)if(s.pos===i)o+=m(s.t,E.eq[s.t].n);if(E.st!==null&&E.sp===i)o+=m(E.st,E.eq[E.st].n);return o};
+  const activo=vivo&&(E.fase==='coloca'||E.st!==null);
+  const h=i=>{const a=cartas[i-1],b=cartas[i];return vivo?`<button class="hueco" ${activo?'':'disabled'} aria-label="${a&&b?`Entre ${S(a).y} y ${S(b).y}`:a?`Después de ${S(a).y}`:`Antes de ${S(b).y}`}" onclick="elige(${i})">${ag(i)}</button>`:''};
+  return `<div><div class="dial" style="--ta:${Math.min(4.6,34/cartas.length)}rem;justify-content:center">${h(0)}${cartas.map((id,i)=>{const s=S(id);return `<div class="carta ${id===E.cur?'nueva':''}"><img alt="" src="${s.art.replace('100x100','300x300')}" onerror="this.remove()"><strong>${s.y}</strong><span>${esc(s.t)}</span><em>${esc(s.a)}</em></div>${h(i+1)}`}).join('')}</div><div class="eje"><span>Más antiguas</span><span>Más recientes</span></div></div>`}
+function marcador(){return `<div class="equipos">${E.eq.map((e,i)=>`<div class="eq ${i===E.turno?'act':''}"><b>${esc(e.n)}</b><div class="pts"><span>${e.c.length} / ${E.meta}</span><span class="pilas" role="img" aria-label="${e.p} pilas">${[...Array(MAXP)].map((_,k)=>`<i class="${k<e.p?'on':''}"></i>`).join('')}</span></div></div>`).join('')}</div>`}
+const musica=()=>`<div class="tiempo"><i id="t"></i></div><div class="mandos"><button id="bplay" onclick="alterna()"><span>${audio.paused?'Escuchar':'Pausa'}</span><kbd>Espacio</kbd></button><button onclick="repite()">Desde el principio<kbd>R</kbd></button>`;
+function pinta(){if(!E)return inicio();let m='';const s=S(E.cur),a=act();
+  if(E.fase==='fin'){const g=E.eq[E.gana];$.innerHTML=`<div class="fin"><div><p class="frase" style="font-size:6rem">Gana ${esc(g.n)}</p><p class="sub">${g.c.length} canciones en su dial</p></div>${dial(g.c,false)}<div class="mandos"><button class="pri" onclick="empieza()">Otra partida</button><button onclick="E=null;pinta()">Cambiar equipos</button></div></div>`;return}
+  if(E.fase==='coloca')m=`<div><p class="frase">${esc(a.n)}, ¿dónde va esta canción?</p><p class="sub">Mueve la aguja con ← → y di en voz alta el título y el artista para ganar una pila.</p></div>${dial(a.c,true)}${musica()}<button onclick="otra()" ${a.p<1&&!E.gratis?'disabled':''}>Cambiar canción${E.gratis?'':' (1 pila)'}</button><button class="pri" onclick="fija()">Fijar aquí<kbd>Intro</kbd></button></div>`;
+  if(E.fase==='interfiere')m=E.st===null?`<div><p class="frase">¿Alguien cree que se equivoca?</p><p class="sub">Interferir cuesta una pila. Si ${esc(a.n)} falla y tú aciertas, la canción es tuya.</p></div>${dial(a.c,true)}${musica()}${act().c.length+1>ocupados().length?pueden().map(i=>`<button onclick="interfiere(${i})">Interfiere ${esc(E.eq[i].n)}</button>`).join(''):''}<button class="pri" onclick="cambia(resuelve)">Descubrir<kbd>Intro</kbd></button></div>`
+    :`<div><p class="frase">${esc(E.eq[E.st].n)}, ¿dónde la pondrías tú?</p><p class="sub">Elige un hueco libre con ← →.</p></div>${dial(a.c,true)}${musica()}<button onclick="deshace()">Mejor no</button><button class="pri" onclick="fijaInt()">Fijar aquí<kbd>Intro</kbd></button></div>`;
+  if(E.fase==='resultado'){const g=E.gana,v=g===E.turno?`Acierto de ${esc(a.n)}`:g!==null?`${esc(E.eq[g].n)} se lleva la canción`:'Nadie acierta: la canción se descarta';
+    const fin=g!==null&&E.eq[g].c.length>=E.meta;
+    m=`<div class="res"><img alt="" src="${s.art.replace('100x100','600x600')}"><div class="anio">${s.y}</div><div><p class="tit">${esc(s.t)}</p><p class="art">${esc(s.a)}</p><p class="ver">${v}</p></div></div>${dial(E.eq[g??E.turno].c,false)}${musica()}<button onclick="bonus()" ${E.bonus||a.p>=MAXP?'disabled':''}>${E.bonus?'Pila ganada':`${esc(a.n)} dijo título y artista (+1 pila)`}</button><button class="pri" onclick="sigue()">${fin?'Ver ganador':'Siguiente turno'}<kbd>Intro</kbd></button></div>`}
+  $.innerHTML=`<div class="barra"><span class="marca">El Dial</span><span><button class="min" onclick="deshace()" ${hist.length?'':'disabled'}>Deshacer</button><button class="min" onclick="pantalla()">Pantalla completa<kbd>F</kbd></button><button class="min" onclick="salir()">Salir</button></span></div>${marcador()}<div class="medio ${E.fase==='resultado'?'r':''}">${aviso?`<p class="aviso" role="status">${aviso}</p>`:''}${m}</div>`}
+function salir(){audio.pause();pedido++;E=null;pinta()}
+function pantalla(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
+function inicio(){const p=lee('partida',null),o=(l,v)=>l.map(([k,t])=>`<option value="${k}" ${k==v?'selected':''}>${t}</option>`).join(''),dec=[1950,1960,1970,1980,1990,2000,2010,2020];
+  $.innerHTML=`<div class="ini"><div><h1>El Dial</h1><p style="margin-top:1rem">Suena una canción. ¿Va antes o después de las que ya tienes? Ordena tu dial y sé el primero en completarlo.</p><ol><li>Cada equipo empieza con una canción y dos pilas.</li><li>En tu turno, escucha y lleva la aguja al hueco donde encaja su año.</li><li>Si aciertas, te la quedas. Si dices título y artista antes de descubrirla, ganas una pila.</li><li>Con una pila puedes cambiar de canción o interferir en el turno de otro equipo.</li></ol></div>
+  <div class="panel"><div><span class="lab">Equipos</span>${conf.equipos.map((n,i)=>`<div class="nom"><input aria-label="Nombre del equipo ${i+1}" maxlength="18" value="${esc(n)}" onchange="conf.equipos[${i}]=this.value.trim()||'Equipo ${i+1}'"><button aria-label="Quitar equipo ${i+1}" ${conf.equipos.length<2?'disabled':''} onclick="conf.equipos.splice(${i},1);pinta()">✕</button></div>`).join('')}
+  <button style="margin-top:.6rem" ${conf.equipos.length>7?'disabled':''} onclick="conf.equipos.push('Equipo '+(conf.equipos.length+1));pinta()">Añadir equipo</button></div>
+  <div class="dos"><label>Música<select onchange="conf.mezcla=this.value">${o([['todo','Mezcla'],['esp','En español'],['int','Internacional']],conf.mezcla)}</select></label><label>Gana quien llegue a<select onchange="conf.meta=+this.value">${o([5,6,7,8,9,10].map(n=>[n,n+' canciones']),conf.meta)}</select></label>
+  <label>Desde<select onchange="conf.desde=+this.value;if(conf.hasta<conf.desde)conf.hasta=conf.desde+9;pinta()">${o(dec.map(d=>[d,'Años '+d]),conf.desde)}</select></label><label>Hasta<select onchange="conf.hasta=+this.value;if(conf.desde>conf.hasta)conf.desde=conf.hasta-9;pinta()">${o(dec.map(d=>[d+9,'Años '+d]),conf.hasta)}</select></label></div>
+  <button class="pri" style="font-size:1.6rem" onclick="guarda('conf',conf);empieza()">Empezar partida</button>${p?`<button onclick="retoma()">Continuar la partida a medias</button>`:''}<button class="min" onclick="pantalla()">Pantalla completa</button></div></div>`}
+function retoma(){E=lee('partida',null);hist=[];suena();pinta()}
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;if(k==='f'||k==='F')return pantalla();if(!E||E.fase==='fin')return;
+  if(k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();mueve(k==='ArrowLeft'?-1:1)}
+  else if(k===' '){e.preventDefault();if(!e.repeat)alterna()}else if(k==='r'||k==='R')repite();
+  else if(k==='Enter'){if(e.target.tagName==='BUTTON'&&!e.target.classList.contains('hueco'))return;e.preventDefault();if(!e.repeat)document.querySelector('.mandos .pri')?.click()}});
+pinta();
+</script></body></html>

@@ -1,0 +1,555 @@
+#int
+1956|Elvis Presley|Hound Dog
+1957|Elvis Presley|Jailhouse Rock
+1958|Chuck Berry|Johnny B. Goode
+1961|Ben E. King|Stand by Me
+1961|The Tokens|The Lion Sleeps Tonight
+1963|The Beatles|Twist and Shout
+1964|The Animals|The House of the Rising Sun
+1964|Roy Orbison|Oh, Pretty Woman
+1965|The Rolling Stones|(I Can't Get No) Satisfaction
+1965|The Beatles|Yesterday
+1965|James Brown|I Got You (I Feel Good)
+1966|Nancy Sinatra|These Boots Are Made for Walkin'
+1966|The Rolling Stones|Paint It, Black
+1966|The Beach Boys|Good Vibrations
+1967|Aretha Franklin|Respect
+1967|The Doors|Light My Fire
+1967|Van Morrison|Brown Eyed Girl
+1967|Frankie Valli|Can't Take My Eyes Off You
+1968|The Beatles|Hey Jude
+1968|Steppenwolf|Born to Be Wild
+1969|Creedence Clearwater Revival|Bad Moon Rising
+1969|Creedence Clearwater Revival|Fortunate Son
+1969|The Beatles|Here Comes the Sun
+1969|The Jackson 5|I Want You Back
+1969|Frank Sinatra|My Way
+1970|The Beatles|Let It Be
+1970|Simon & Garfunkel|Bridge Over Troubled Water
+1970|Black Sabbath|Paranoid
+1971|John Lennon|Imagine
+1971|Led Zeppelin|Stairway to Heaven
+1971|Bill Withers|Ain't No Sunshine
+1972|Stevie Wonder|Superstition
+1972|Elton John|Rocket Man
+1972|Deep Purple|Smoke on the Water
+1973|Bob Dylan|Knockin' on Heaven's Door
+1974|ABBA|Waterloo
+1974|Lynyrd Skynyrd|Sweet Home Alabama
+1975|Queen|Bohemian Rhapsody
+1975|ABBA|Mamma Mia
+1975|Pink Floyd|Wish You Were Here
+1976|ABBA|Dancing Queen
+1976|Eagles|Hotel California
+1976|Boney M.|Daddy Cool
+1977|Bee Gees|Stayin' Alive
+1977|David Bowie|Heroes
+1977|Queen|We Will Rock You
+1977|Fleetwood Mac|Dreams
+1978|Gloria Gaynor|I Will Survive
+1978|Village People|Y.M.C.A.
+1978|Boney M.|Rasputin
+1978|Dire Straits|Sultans of Swing
+1978|The Police|Roxanne
+1979|AC/DC|Highway to Hell
+1979|Michael Jackson|Don't Stop 'Til You Get Enough
+1979|Pink Floyd|Another Brick in the Wall, Pt. 2
+1979|ABBA|Gimme! Gimme! Gimme! (A Man After Midnight)
+1979|The Clash|London Calling
+1980|AC/DC|Back in Black
+1980|Queen|Another One Bites the Dust
+1980|Blondie|Call Me
+1981|The Rolling Stones|Start Me Up
+1981|Journey|Don't Stop Believin'
+1981|Soft Cell|Tainted Love
+1982|Survivor|Eye of the Tiger
+1982|Michael Jackson|Billie Jean
+1982|Toto|Africa
+1982|Culture Club|Do You Really Want to Hurt Me
+1983|Cyndi Lauper|Girls Just Want to Have Fun
+1983|The Police|Every Breath You Take
+1983|Eurythmics|Sweet Dreams (Are Made of This)
+1983|Bonnie Tyler|Total Eclipse of the Heart
+1983|Irene Cara|Flashdance... What a Feeling
+1984|Wham!|Wake Me Up Before You Go-Go
+1984|Wham!|Last Christmas
+1984|Queen|I Want to Break Free
+1984|Prince|Purple Rain
+1984|Ray Parker Jr.|Ghostbusters
+1984|Alphaville|Forever Young
+1984|Madonna|Like a Virgin
+1984|Stevie Wonder|I Just Called to Say I Love You
+1985|a-ha|Take On Me
+1985|Tears for Fears|Everybody Wants to Rule the World
+1985|Dire Straits|Money for Nothing
+1985|Simple Minds|Don't You (Forget About Me)
+1986|Europe|The Final Countdown
+1986|Bon Jovi|Livin' on a Prayer
+1986|The Bangles|Walk Like an Egyptian
+1986|Madonna|Papa Don't Preach
+1987|Rick Astley|Never Gonna Give You Up
+1987|Whitney Houston|I Wanna Dance with Somebody
+1987|Guns N' Roses|Sweet Child O' Mine
+1987|U2|With or Without You
+1987|Michael Jackson|Bad
+1987|Bill Medley|(I've Had) The Time of My Life
+1988|Bobby McFerrin|Don't Worry Be Happy
+1988|Tracy Chapman|Fast Car
+1989|Madonna|Like a Prayer
+1989|The B-52's|Love Shack
+1989|Kaoma|Lambada
+1989|Technotronic|Pump Up the Jam
+1990|Sinéad O'Connor|Nothing Compares 2 U
+1990|MC Hammer|U Can't Touch This
+1990|Scorpions|Wind of Change
+1990|Vanilla Ice|Ice Ice Baby
+1991|Nirvana|Smells Like Teen Spirit
+1991|R.E.M.|Losing My Religion
+1991|Metallica|Nothing Else Matters
+1991|Queen|The Show Must Go On
+1991|Michael Jackson|Black or White
+1992|Whitney Houston|I Will Always Love You
+1992|SNAP!|Rhythm Is a Dancer
+1992|Rage Against the Machine|Killing in the Name
+1992|Radiohead|Creep
+1993|Haddaway|What Is Love
+1993|Ace of Base|The Sign
+1993|2 Unlimited|No Limit
+1993|Corona|The Rhythm of the Night
+1994|The Cranberries|Zombie
+1994|Mariah Carey|All I Want for Christmas Is You
+1994|Green Day|Basket Case
+1994|Rednex|Cotton Eye Joe
+1995|Oasis|Wonderwall
+1995|Coolio|Gangsta's Paradise
+1995|Michael Jackson|They Don't Care About Us
+1996|Spice Girls|Wannabe
+1996|Fugees|Killing Me Softly With His Song
+1996|Gala|Freed from Desire
+1997|Aqua|Barbie Girl
+1997|Backstreet Boys|Everybody (Backstreet's Back)
+1997|Céline Dion|My Heart Will Go On
+1997|The Verve|Bitter Sweet Symphony
+1997|Natalie Imbruglia|Torn
+1997|Chumbawamba|Tubthumping
+1998|Britney Spears|...Baby One More Time
+1998|Cher|Believe
+1998|Goo Goo Dolls|Iris
+1998|Stardust|Music Sounds Better With You
+1998|Aerosmith|I Don't Want to Miss a Thing
+1999|Backstreet Boys|I Want It That Way
+1999|Red Hot Chili Peppers|Californication
+1999|Lou Bega|Mambo No. 5
+1999|TLC|No Scrubs
+1999|Santana|Smooth
+1999|blink-182|All the Small Things
+1999|Tom Jones|Sex Bomb
+2000|Britney Spears|Oops!... I Did It Again
+2000|Coldplay|Yellow
+2000|*NSYNC|Bye Bye Bye
+2000|Bon Jovi|It's My Life
+2000|Linkin Park|In the End
+2000|Eminem|The Real Slim Shady
+2000|Daft Punk|One More Time
+2000|U2|Beautiful Day
+2001|Kylie Minogue|Can't Get You Out of My Head
+2001|Shakira|Whenever, Wherever
+2001|Gorillaz|Clint Eastwood
+2001|Alicia Keys|Fallin'
+2002|Eminem|Lose Yourself
+2002|Avril Lavigne|Complicated
+2002|t.A.T.u.|All the Things She Said
+2002|Coldplay|Clocks
+2003|Beyoncé|Crazy in Love
+2003|The White Stripes|Seven Nation Army
+2003|Evanescence|Bring Me to Life
+2003|OutKast|Hey Ya!
+2003|Black Eyed Peas|Where Is the Love?
+2003|Britney Spears|Toxic
+2003|The Killers|Mr. Brightside
+2003|O-Zone|Dragostea Din Tei
+2004|Green Day|Boulevard of Broken Dreams
+2004|Franz Ferdinand|Take Me Out
+2004|USHER|Yeah!
+2005|Madonna|Hung Up
+2005|Coldplay|Fix You
+2005|Gorillaz|Feel Good Inc.
+2005|Daniel Powter|Bad Day
+2005|The Pussycat Dolls|Don't Cha
+2005|Bob Sinclar|Love Generation
+2006|Shakira|Hips Don't Lie
+2006|Amy Winehouse|Rehab
+2006|Gnarls Barkley|Crazy
+2006|Justin Timberlake|SexyBack
+2006|Nelly Furtado|Maneater
+2007|Rihanna|Umbrella
+2007|MIKA|Grace Kelly
+2008|Coldplay|Viva la Vida
+2008|Lady Gaga|Poker Face
+2008|Katy Perry|I Kissed a Girl
+2008|Beyoncé|Single Ladies (Put a Ring on It)
+2008|Kings of Leon|Sex on Fire
+2008|Jason Mraz|I'm Yours
+2009|Black Eyed Peas|I Gotta Feeling
+2009|Lady Gaga|Bad Romance
+2009|Muse|Uprising
+2009|Edward Maya|Stereo Love
+2009|JAY-Z|Empire State of Mind
+2009|Stromae|Alors on danse
+2010|Adele|Rolling in the Deep
+2010|Shakira|Waka Waka (This Time for Africa)
+2010|Katy Perry|Firework
+2010|Bruno Mars|Just the Way You Are
+2011|LMFAO|Party Rock Anthem
+2011|Adele|Someone Like You
+2011|Avicii|Levels
+2011|Gotye|Somebody That I Used to Know
+2011|Rihanna|We Found Love
+2011|Maroon 5|Moves Like Jagger
+2011|Coldplay|Paradise
+2012|PSY|Gangnam Style
+2012|Macklemore & Ryan Lewis|Thrift Shop
+2012|Imagine Dragons|Radioactive
+2012|The Lumineers|Ho Hey
+2013|Daft Punk|Get Lucky
+2013|Avicii|Wake Me Up
+2013|Arctic Monkeys|Do I Wanna Know?
+2013|Miley Cyrus|Wrecking Ball
+2013|Pharrell Williams|Happy
+2013|John Legend|All of Me
+2013|OneRepublic|Counting Stars
+2014|Mark Ronson|Uptown Funk
+2014|Taylor Swift|Shake It Off
+2014|Sia|Chandelier
+2014|Ed Sheeran|Thinking Out Loud
+2015|Adele|Hello
+2015|Justin Bieber|Sorry
+2015|Major Lazer|Lean On
+2015|The Weeknd|Can't Feel My Face
+2016|Sia|Cheap Thrills
+2016|The Chainsmokers|Closer
+2016|The Weeknd|Starboy
+2017|Ed Sheeran|Shape of You
+2017|Dua Lipa|New Rules
+2017|Imagine Dragons|Believer
+2018|Lady Gaga|Shallow
+2018|Ariana Grande|thank u, next
+2019|Billie Eilish|bad guy
+2019|Tones And I|Dance Monkey
+2018|Lil Nas X|Old Town Road
+2019|The Weeknd|Blinding Lights
+2019|Harry Styles|Watermelon Sugar
+2020|BTS|Dynamite
+2020|Dua Lipa|Levitating
+2021|Olivia Rodrigo|drivers license
+2021|Adele|Easy On Me
+2022|Harry Styles|As It Was
+2022|Taylor Swift|Anti-Hero
+2023|Miley Cyrus|Flowers
+2023|Dua Lipa|Dance the Night
+2024|Sabrina Carpenter|Espresso
+2024|Beyoncé|TEXAS HOLD 'EM
+2024|Billie Eilish|BIRDS OF A FEATHER
+2024|ROSÉ|APT.
+2024|Lady Gaga|Die With A Smile
+2025|Alex Warren|Ordinary
+2025|Lady Gaga|Abracadabra
+2025|HUNTR/X|Golden
+#esp
+1960|Dúo Dinámico|Quince años tiene mi amor
+1966|Los Bravos|Black Is Black
+1967|Raphael|Mi gran noche
+1968|Massiel|La, la, la
+1970|Los Diablos|Un rayo de sol
+1970|Nino Bravo|Te quiero, te quiero
+1971|Joan Manuel Serrat|Mediterráneo
+1971|Jeanette|Soy rebelde
+1971|Peret|Borriquito
+1972|Nino Bravo|Un beso y una flor
+1972|Nino Bravo|Libre
+1972|Camilo Sesto|Algo de mí
+1973|Fórmula V|Eva María
+1973|Mocedades|Eres tú
+1974|Jeanette|Porque te vas
+1975|Cecilia|Un ramito de violetas
+1978|Camilo Sesto|Vivir así es morir de amor
+1979|Camarón de la Isla|La leyenda del tiempo
+1980|Nacha Pop|Chica de ayer
+1980|Julio Iglesias|Hey
+1981|Rocío Jurado|Como una ola
+1981|Mecano|Hoy no me puedo levantar
+1982|Mecano|Me colé en una fiesta
+1982|Miguel Ríos|Bienvenidos
+1983|Loquillo y los Trogloditas|Cadillac solitario
+1984|Alaska y Dinarama|Ni tú ni nadie
+1984|Radio Futura|Escuela de calor
+1984|La Unión|Lobo-hombre en París
+1985|Hombres G|Devuélveme a mi chica
+1986|Hombres G|Marta tiene un marcapasos
+1986|Alaska y Dinarama|A quién le importa
+1986|El Último de la Fila|Insurrección
+1986|Mecano|Hijo de la luna
+1987|Gabinete Caligari|Camino Soria
+1987|Duncan Dhu|En algún lugar
+1987|Tino Casal|Eloise
+1987|Gipsy Kings|Bamboléo
+1988|Mecano|Mujer contra mujer
+1988|Danza Invisible|Sabor de amor
+1988|Los Rebeldes|Mediterráneo
+1988|Luis Miguel|La incondicional
+1989|Luz Casal|No me importa nada
+1989|Juan Luis Guerra|Ojalá que llueva café
+1990|Radio Futura|Veneno en la piel
+1990|Héroes del Silencio|Entre dos tierras
+1990|Soda Stereo|De música ligera
+1990|Juan Luis Guerra|La bilirrubina
+1990|Juan Luis Guerra|Burbujas de amor
+1990|Maná|Rayando el sol
+1991|Seguridad Social|Chiquilla
+1991|Celtas Cortos|20 de abril
+1991|Alejandro Sanz|Pisando fuerte
+1991|Luz Casal|Un año de amor
+1992|Joaquín Sabina|Y nos dieron las diez
+1992|Zapato Veloz|Tractor amarillo
+1992|Maná|Oye mi amor
+1993|Los del Río|Macarena
+1993|Los Rodríguez|Sin documentos
+1993|Carlos Vives|La gota fría
+1994|Selena|Amor prohibido
+1994|Georgie Dann|La barbacoa
+1995|Shakira|Estoy aquí
+1995|Enrique Iglesias|Experiencia religiosa
+1995|Ricky Martin|María
+1996|Jarabe de Palo|La flaca
+1996|Ella Baila Sola|Lo echamos a suertes
+1996|Rosana|El talismán
+1996|Extremoduro|So payaso
+1997|Alejandro Sanz|Corazón partío
+1997|Maná|En el muelle de San Blas
+1997|Dover|Devil Came to Me
+1998|Shakira|Ciega, sordomuda
+1998|Manolo García|Pájaros de barro
+1998|Celia Cruz|La vida es un carnaval
+1998|Ricky Martin|La copa de la vida
+1999|Estopa|La raja de tu falda
+1999|Estopa|Como Camarón
+1999|Joaquín Sabina|19 días y 500 noches
+1999|Café Quijano|La Lola
+1999|Ricky Martin|Livin' la Vida Loca
+2000|La Oreja de Van Gogh|La playa
+2000|King Africa|La bomba
+2002|Las Ketchup|Aserejé
+2002|Amaral|Sin ti no soy nada
+2002|David Bisbal|Ave María
+2002|Juanes|A Dios le pido
+2002|Chayanne|Torero
+2003|Fito y Fitipaldis|Soldadito marinero
+2003|La Oreja de Van Gogh|Rosas
+2003|Melendi|Con la luna llena
+2003|Andy & Lucas|Son de amores
+2004|Bebe|Malo
+2004|Juanes|La camisa negra
+2004|Daddy Yankee|Gasolina
+2005|El Canto del Loco|Zapatillas
+2005|Amaral|Días de verano
+2005|Pereza|Princesas
+2006|Fito y Fitipaldis|Por la boca vive el pez
+2006|Paulina Rubio|Ni una sola palabra
+2007|La Casa Azul|La revolución sexual
+2008|Nena Daconte|Tenía tanto que darte
+2008|Carlos Baute|Colgando en tus manos
+2008|Vetusta Morla|Copenhague
+2009|Macaco|Moving
+2010|Pablo Alborán|Solamente tú
+2010|Don Omar|Danza Kuduro
+2013|Marc Anthony|Vivir mi vida
+2014|Enrique Iglesias|Bailando
+2015|Nicky Jam|El perdón
+2015|Gente de Zona|La gozadera
+2015|Alvaro Soler|El mismo sol
+2015|J Balvin|Ginza
+2017|Luis Fonsi|Despacito
+2017|J Balvin|Mi gente
+2017|C. Tangana|Mala mujer
+2018|ROSALÍA|MALAMENTE
+2018|Aitana|Lo malo
+2019|ROSALÍA|Con altura
+2019|KAROL G|Tusa
+2020|C. Tangana|Tú me dejaste de querer
+2020|Bad Bunny|DÁKITI
+2021|Rauw Alejandro|Todo de ti
+2021|Chanel|SloMo
+2022|ROSALÍA|DESPECHÁ
+2022|Bad Bunny|Tití me preguntó
+2022|Bizarrap|Quevedo: Bzrp Music Sessions, Vol. 52
+2023|Bizarrap|Shakira: Bzrp Music Sessions, Vol. 53
+2024|KAROL G|Si antes te hubiera conocido
+2025|Bad Bunny|DtMF
+#int
+1955|Bill Haley & His Comets|Rock Around the Clock
+1955|Little Richard|Tutti Frutti
+1956|Johnny Cash|I Walk the Line
+1957|Jerry Lee Lewis|Great Balls of Fire
+1958|Ritchie Valens|La Bamba
+1958|Domenico Modugno|Nel blu dipinto di blu
+1959|Ray Charles|What'd I Say
+1960|Édith Piaf|Non, je ne regrette rien
+1960|Chubby Checker|The Twist
+1961|Ray Charles|Hit the Road Jack
+1964|Gigliola Cinquetti|Non ho l'età
+1964|The Kinks|You Really Got Me
+1964|The Supremes|Baby Love
+1965|The Temptations|My Girl
+1965|Bob Dylan|Like a Rolling Stone
+1965|The Beatles|Help!
+1966|Percy Sledge|When a Man Loves a Woman
+1967|Procol Harum|A Whiter Shade of Pale
+1967|Louis Armstrong|What a Wonderful World
+1967|The Turtles|Happy Together
+1968|Marvin Gaye|I Heard It Through the Grapevine
+1968|Otis Redding|(Sittin' On) The Dock of the Bay
+1969|Led Zeppelin|Whole Lotta Love
+1969|Elvis Presley|Suspicious Minds
+1969|Neil Diamond|Sweet Caroline
+1970|Mungo Jerry|In the Summertime
+1971|John Denver|Take Me Home, Country Roads
+1971|T. Rex|Get It On
+1973|Dolly Parton|Jolene
+1974|Carl Douglas|Kung Fu Fighting
+1975|KC and the Sunshine Band|That's the Way (I Like It)
+1975|Aerosmith|Walk This Way
+1976|Ramones|Blitzkrieg Bop
+1977|Donna Summer|I Feel Love
+1977|Bob Marley & The Wailers|Jamming
+1977|Umberto Tozzi|Ti amo
+1978|Chic|Le Freak
+1978|Earth, Wind & Fire|September
+1978|Patrick Hernandez|Born to Be Alive
+1979|Umberto Tozzi|Gloria
+1979|Sister Sledge|We Are Family
+1979|The Buggles|Video Killed the Radio Star
+1979|The Sugarhill Gang|Rapper's Delight
+1980|Bob Marley & The Wailers|Could You Be Loved
+1980|Lipps Inc.|Funkytown
+1980|Kool & The Gang|Celebration
+1980|Motörhead|Ace of Spades
+1981|Depeche Mode|Just Can't Get Enough
+1981|Ricchi e Poveri|Sarà perché ti amo
+1981|Franco Battiato|Centro di gravità permanente
+1982|The Weather Girls|It's Raining Men
+1982|Iron Maiden|Run to the Hills
+1983|New Order|Blue Monday
+1983|Toto Cutugno|L'italiano
+1983|Kenny Loggins|Footloose
+1984|Bruce Springsteen|Born in the U.S.A.
+1984|Bronski Beat|Smalltown Boy
+1984|Laura Branigan|Self Control
+1985|Modern Talking|You're My Heart, You're My Soul
+1985|Opus|Live Is Life
+1985|Katrina and the Waves|Walking on Sunshine
+1986|Metallica|Master of Puppets
+1987|The Pogues|Fairytale of New York
+1987|Desireless|Voyage voyage
+1989|Black Box|Ride on Time
+1990|Depeche Mode|Enjoy the Silence
+1990|George Michael|Freedom! '90
+1991|Red Hot Chili Peppers|Under the Bridge
+1991|Bryan Adams|(Everything I Do) I Do It for You
+1991|Salt-N-Pepa|Let's Talk About Sex
+1992|House of Pain|Jump Around
+1992|Dr. Alban|It's My Life
+1993|Aerosmith|Cryin'
+1994|Bon Jovi|Always
+1994|Elton John|Can You Feel the Love Tonight
+1994|Blur|Girls & Boys
+1996|Eros Ramazzotti|Più bella cosa
+1997|The Notorious B.I.G.|Mo Money Mo Problems
+1997|Andrea Bocelli|Time to Say Goodbye
+1999|Christina Aguilera|Genie in a Bottle
+1999|Dr. Dre|Still D.R.E.
+1999|Alice Deejay|Better Off Alone
+2000|Modjo|Lady (Hear Me Tonight)
+2000|Limp Bizkit|Rollin' (Air Raid Vehicle)
+2001|System of a Down|Chop Suey!
+2001|Mary J. Blige|Family Affair
+2002|Nelly|Hot in Herre
+2003|50 Cent|In da Club
+2004|Rammstein|Amerika
+2004|Snoop Dogg|Drop It Like It's Hot
+2005|Kanye West|Gold Digger
+2006|My Chemical Romance|Welcome to the Black Parade
+2007|Amy Winehouse|Back to Black
+2008|MGMT|Kids
+2009|Florence + The Machine|Dog Days Are Over
+2009|David Guetta|When Love Takes Over
+2009|Taylor Swift|You Belong With Me
+2012|Loreen|Euphoria
+2012|Swedish House Mafia|Don't You Worry Child
+2013|Stromae|Papaoutai
+2013|Martin Garrix|Animals
+2015|Wiz Khalifa|See You Again
+2016|Twenty One Pilots|Heathens
+2016|Calvin Harris|This Is What You Came For
+2017|Kendrick Lamar|HUMBLE.
+2018|Netta|TOY
+2021|Måneskin|ZITTI E BUONI
+2023|Loreen|Tattoo
+2024|Chappell Roan|Good Luck, Babe!
+2024|Hozier|Too Sweet
+#esp
+1961|Dúo Dinámico|Quisiera ser
+1965|Karina|Concierto para enamorados
+1968|Joan Manuel Serrat|Paraules d'amor
+1969|Fórmula V|Cuéntame
+1969|Salomé|Vivo cantando
+1977|Raffaella Carrà|Fiesta
+1978|Raffaella Carrà|Hay que venir al sur
+1978|Rubén Blades|Pedro Navaja
+1981|José Luis Perales|¿Y cómo es él?
+1982|Barón Rojo|Resistiré
+1986|Miguel Bosé|Amante bandido
+1986|Los Toreros Muertos|Mi agüita amarilla
+1988|Dúo Dinámico|Resistiré
+1988|Georgie Dann|El chiringuito
+1991|Mecano|Una rosa es una rosa
+1997|Molotov|Gimme tha Power
+1998|Chayanne|Salomé
+1998|Elvis Crespo|Suavemente
+2000|Mónica Naranjo|Sobreviviré
+2001|Manu Chao|Me gustas tú
+2002|Alex Ubago|Sin miedo a nada
+2003|Natalia Lafourcade|En el 2000
+2005|Don Omar|Dile
+2005|Wisin & Yandel|Rakata
+2006|Julieta Venegas|Me voy
+2009|Aventura|Dile al amor
+2010|Prince Royce|Corazón sin cara
+2011|Pitbull|Give Me Everything
+2012|Pastora Soler|Quédate conmigo
+2013|Romeo Santos|Propuesta indecente
+2014|Pablo López|El mundo
+2015|Morat|Cómo te atreves
+2016|Carlos Vives|La bicicleta
+2016|Manuel Carrasco|Ya no
+2017|Ozuna|Se preparó
+2018|Amaia|Tu canción
+2019|Pedro Capó|Calma
+2020|Ana Mena|Un clásico
+2021|Sebastián Yatra|Tacones rojos
+2023|Myke Towers|LALA
+2024|Nebulossa|ZORRA
+#int
+1987|George Michael|Faith
+1998|Madonna|Ray of Light
+2010|Rihanna|Only Girl (In the World)
+2011|M83|Midnight City
+2013|Lorde|Royals
+2016|Bruno Mars|24K Magic
+2018|Calvin Harris|One Kiss
+2022|Beyoncé|CUFF IT
+#esp
+1990|Azúcar Moreno|Bandido
+2012|Pablo Alborán|Tanto
+2022|KAROL G|PROVENZA
+2022|Bad Bunny|Ojitos Lindos
+2023|ROSALÍA|BESO
