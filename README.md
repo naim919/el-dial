@@ -2,7 +2,7 @@
 
 Juego musical por equipos para proyectar en la tele: suena una canción y hay que colocarla en su año.
 
-**Para jugar:** abre `index.html` con doble clic (hace falta internet) y pulsa F para pantalla completa.
+**Para jugar:** https://naim919.github.io/el-dial/ (o abre `index.html` con doble clic). Pulsa F para pantalla completa.
 
 - `index.html`: el juego.
 - `canciones.js`: las canciones, con su año y la dirección del fragmento de 30 segundos de Apple.
