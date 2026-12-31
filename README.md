@@ -8,7 +8,8 @@ Abre la página en el ordenador conectado a la tele, pulsa «Crear partida» y e
 puede jugar solo con el ordenador.
 
 - `index.html` y `juego.js`: la pantalla de la tele, donde vive la partida.
-- `movil.html`: el mando de cada móvil. Se conecta directamente con la tele (PeerJS); no hay base de datos ni cuentas.
+- `movil.html`: el mando de cada móvil. No hay base de datos ni cuentas.
+- `red.js`: la conexión entre móviles y tele, por mensajeros públicos de internet (MQTT). Si fallan, prueba la directa (PeerJS).
 - `lib/`: PeerJS y qrcode-generator, ambos con licencia MIT.
 - `canciones.js`: las canciones, con su año y la dirección del fragmento de 30 segundos de Apple.
 - `fuente/canciones.txt`: la lista a mano (`año|artista|título`). Para añadir canciones, escribe ahí la línea y ejecuta

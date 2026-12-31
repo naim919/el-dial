@@ -22,7 +22,7 @@ input{background:#0c241f;font-size:18px}:focus-visible{outline:3px solid var(--a
 .fila{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--linea)}.y{font:700 60px/1 var(--cond);text-align:center;height:96px}
 .mal{color:var(--ambar)}
 </style></head><body><main id="app"></main>
-<script src="lib/peerjs.min.js"></script>
+<script src="lib/peerjs.min.js"></script><script src="red.js?v=3"></script>
 <script>
 const $=document.getElementById('app'),q=new URLSearchParams(location.search).get('j')||'',K='dial-movil'+q;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -30,22 +30,27 @@ const lee=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},pon=(k,
 let pid=lee(K,'');if(!pid){pid=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');pon(K,pid)}
 let cod=location.hash.slice(1).toUpperCase(),V=null,peer=null,c=null,visto=0,est='',pos=null,ant='',txt={t:'',ar:'',n:'',y:'',cod:''},espera=false,fallos=0;
 
-/* ---------- conexión: si se corta (pantalla bloqueada, wifi…) vuelve sola ---------- */
-function conecta(){if(!cod)return pinta();visto=Date.now();est=V?'Reconectando…':'Conectando con la tele…';pinta();peer?.destroy();const p=peer=new Peer();
-  p.on('open',()=>{if(p!==peer)return;const x=c=p.connect('el-dial-'+cod.toLowerCase(),{reliable:true,serialization:'json'});
-    x.on('open',()=>{visto=Date.now();x.send({a:'hola',pid})});
-    x.on('data',d=>{if(p!==peer)return;visto=Date.now();fallos=0;if(d?.k==='v'){est='';recibe(d)}});
-    x.on('close',()=>{if(p===peer)visto=0})});
-  p.on('error',e=>{if(p!==peer)return;fallos++;est=e.type==='peer-unavailable'?'No encuentro esa partida. Comprueba que la tele la tiene abierta.':'Sin conexión. Reintentando…';visto=Date.now()-6000;pinta()})}
-setInterval(()=>{if(!cod)return;if(c?.open)try{c.send({a:'ping'})}catch{}if(Date.now()-visto>9000)conecta()},3000);
+/* ---------- conexión: prueba los mensajeros de internet y, si no, la directa. Si se corta, vuelve sola ---------- */
+const VIAS=MENSAJEROS.length+1;let via=0,intento=0,m=null,ult=0;
+function conecta(){if(!cod)return pinta();const n=++intento;visto=Date.now();est=V?'Reconectando…':'Conectando con la tele…';pinta();
+  c=null;ult=0;const viejo=m;m=null;viejo?.cierra();peer?.destroy();peer=null;const vivo=()=>n===intento;
+  const llega=d=>{if(!vivo())return;visto=Date.now();if(d?.k==='quien')return c?.send({a:'hola',pid});if(d?.k==='ok'){if(cola[0]?.id===d.id){cola.shift();tira()}return}if(d?.k==='pong')return;if(d?.k==='v'){if(d.r<ult&&d.sala===V?.sala&&ult-d.r<5)return;ult=d.r}if(d?.k==='v'){fallos=0;est='';recibe(d)}};
+  if(via<MENSAJEROS.length){const de=azar(12),x=m=new Mensajero(MENSAJEROS[via],`eldial/${cod}/m/${de}`,()=>{if(!vivo())return;c={open:true,send:d=>x.envia(`eldial/${cod}/tv`,{de,d})};c.send({a:'hola',pid})},llega,()=>{if(vivo()){c=null;visto=0}})}
+  else{const p=peer=new Peer();p.on('open',()=>{if(!vivo())return;const x=c=p.connect('el-dial-'+cod.toLowerCase(),{reliable:true,serialization:'json'});x.on('open',()=>x.send({a:'hola',pid}));x.on('data',llega);x.on('close',()=>{if(vivo())visto=0})});
+    p.on('error',()=>{if(vivo())visto=0})}}
+const otraVia=()=>{if(!V||fallos)via=(via+1)%VIAS;fallos++;conecta();if(fallos>=VIAS){est='No encuentro esa partida. Comprueba que la tele la tiene abierta.';pinta()}};
+setInterval(()=>{if(!cod)return;if(c?.open)try{c.send({a:'ping',r:ult})}catch{}if(Date.now()-visto>7000)otraVia()},1500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cod&&Date.now()-visto>4000)conecta();if(!document.hidden)luz()});
 const luz=()=>navigator.wakeLock?.request('screen').catch(()=>{});addEventListener('click',luz,{once:true});
-const manda=o=>{if(c?.open)c.send({...o,s:V?.s});else{est='Reconectando…';pinta()}};
+// Cada jugada se repite hasta que la tele confirma que le ha llegado.
+let cola=[];const tira=()=>{if(cola[0]&&c?.open)c.send(cola[0])};
+const manda=o=>{if(o.a==='mueve')cola=cola.filter((x,i)=>!i||x.a!=='mueve');cola.push({...o,s:V?.s,id:azar(10)});if(cola.length===1)tira()};
+setInterval(tira,900);
 
 /* ---------- estado ---------- */
 function recibe(v){const nuevo=v.s!==V?.s;V=v;if(nuevo){pos=null;if(v.fase==='coloca'){txt.t=txt.ar='';if(v.turno===v.t)navigator.vibrate?.(200)}if(v.fase==='final')txt.y='';if(v.fase==='interfiere'&&v.puede)navigator.vibrate?.(80)}
   if(v.fase==='coloca'&&v.turno===v.t){pos=v.pos;if(v.resp&&!txt.t&&!txt.ar){txt.t=v.resp.t;txt.ar=v.resp.a}}
-  const f=JSON.stringify(v)+est;if(f===ant)return;ant=f;
+  const f=JSON.stringify({...v,r:0})+est;if(f===ant)return;ant=f;
   // Mientras se escribe no se repinta: se perdería el teclado.
   if(!nuevo&&document.activeElement?.tagName==='INPUT'){espera=true;return}pinta()}
 addEventListener('focusout',()=>setTimeout(()=>{if(espera&&document.activeElement?.tagName!=='INPUT'){espera=false;pinta()}},150));
@@ -62,7 +67,7 @@ const pilas=p=>`<span class="pilas" role="img" aria-label="${p} pilas">${[0,1,2,
 function dial(l,vivo,oc=[]){const h=i=>vivo?`<button class="h ${pos===i?'si':oc.includes(i)?'oc':''}" ${oc.includes(i)?'disabled':''} aria-pressed="${pos===i}" onclick="mueve(${i})"><span>${pos===i?'Va aquí':oc.includes(i)?'Ocupado':'Poner aquí'}</span></button>`:'';
   return `<div class="dial">${h(0)}${l.map((x,i)=>`<div class="c"><strong>${x.y}</strong><span>${esc(x.t)}<em>${esc(x.a)}</em></span></div>${h(i+1)}`).join('')}</div>`}
 function pinta(){let h='',v=V;const aviso=est?`<p class="mal" role="status">${esc(est)}</p>`:'';
-  if(!cod||(!v&&fallos>1))return $.innerHTML=`<h1>El Dial</h1><p>Escribe el código que sale en la tele.</p>${aviso}<label>Código<input autocapitalize="characters" autocomplete="off" maxlength="5" value="${esc(txt.cod)}" oninput="escribe('cod',this)" onkeydown="if(event.key==='Enter')entra()"></label><button class="pri" onclick="entra()">Entrar</button>`;
+  if(!cod||(!v&&fallos>=VIAS))return $.innerHTML=`<h1>El Dial</h1><p>Escribe el código que sale en la tele.</p>${aviso}<label>Código<input autocapitalize="characters" autocomplete="off" maxlength="5" value="${esc(txt.cod)}" oninput="escribe('cod',this)" onkeydown="if(event.key==='Enter')entra()"></label><button class="pri" onclick="entra()">Entrar</button>`;
   if(!v)return $.innerHTML=`<h1>El Dial</h1>${aviso}`;
   if(v.t===null){const sala=v.fase==='sala';return $.innerHTML=`<h1>${sala?'¿Cómo os llamáis?':'¿En qué equipo estás?'}</h1>${aviso}${sala&&v.eq.length<8?`<label>Nombre del equipo o el tuyo<input maxlength="18" autocomplete="off" value="${esc(txt.n)}" oninput="escribe('n',this)" onkeydown="if(event.key==='Enter')crea()"></label><button class="pri" onclick="crea()">Entrar en la partida</button>`:''}${v.eq.length?`${sala?'<p>O únete a un equipo que ya está:</p>':''}${v.eq.map((e,i)=>`<button onclick="manda({a:'unir',t:${i}})">${esc(e.n)}</button>`).join('')}`:''}`}
   const yo=v.eq[v.t],mio=v.turno===v.t,nom=i=>esc(v.eq[i].n);if(!yo)return;

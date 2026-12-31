@@ -72,23 +72,34 @@ function mueve(d){const n=act().c.length;if(E.fase==='coloca')E.pos=Math.max(0,M
 function elige(i){if(E.fase==='coloca')E.pos=i;else if(E.st!==null&&!ocupados().includes(i))E.sp=i;salva();pinta()}
 
 /* ---------- sala y móviles ---------- */
-let peer=null;const con=new Set();
+let peer=null,rele=[];const con=new Set();
 const conectado=i=>[...con].some(c=>c.t===i&&c.open&&Date.now()-c.visto<VIVO);
-const enlace=()=>(location.protocol==='file:'?WEB:location.href.replace(/[^/]*([?#].*)?$/,''))+'movil.html#'+sala.code;
+const enlace=()=>(location.protocol==='file:'?WEB:location.href.replace(/[^/]*([?#].*)?$/,''))+'movil.html?v=3#'+sala.code;
 const nuevoCodigo=()=>[...crypto.getRandomValues(new Uint8Array(5))].map(b=>'ABCDEFGHJKMNPQRSTUVWXYZ'[b%23]).join('');
 function abreSala(){sala={code:nuevoCodigo(),eq:[],jug:{}};guarda('sala',sala);red();pinta()}
-function red(){peer?.destroy();con.clear();if(!sala)return;estado='Abriendo la sala…';const p=peer=new Peer('el-dial-'+sala.code.toLowerCase());
+// Cada móvil que escribe por el mensajero se trata como una conexión más.
+function abreRele(url){const cod=sala.code,m=new Mensajero(url,`eldial/${cod}/tv`,()=>{estado='';pinta()},o=>{if(!sala||sala.code!==cod||!rele.includes(m)||typeof o?.de!=='string'||!/^[a-z0-9]{8,20}$/.test(o.de)||!o.d||typeof o.d!=='object')return;
+    let c=[...con].find(c=>c.m===m&&c.de===o.de);if(!c){if(con.size>60)return;c={m,de:o.de,t:null,open:true,send:d=>m.envia(`eldial/${cod}/m/${o.de}`,d),close(){this.open=false}};con.add(c)}
+    c.visto=Date.now();if(!c.pid&&o.d.a!=='hola')return c.send({k:'quien'});recibe(c,o.d)},
+  ()=>{const i=rele.indexOf(m);if(i<0)return;rele.splice(i,1);for(const c of con)if(c.m===m)con.delete(c);setTimeout(()=>{if(sala?.code===cod)abreRele(url)},4000)});rele.push(m)}
+const cierraRele=()=>{const r=rele;rele=[];r.forEach(m=>m.cierra())};
+function red(){cierraRele();con.clear();if(!sala)return;estado='Abriendo la sala…';MENSAJEROS.forEach(abreRele);directa()}
+function directa(){peer?.destroy();for(const c of con)if(!c.m)con.delete(c);if(!sala)return;const p=peer=new Peer('el-dial-'+sala.code.toLowerCase());
   const mio=()=>peer===p;
-  p.on('open',()=>{if(mio()){estado='';pinta()}});
+  p.on('open',()=>{});
   p.on('disconnected',()=>setTimeout(()=>{if(mio()&&!p.destroyed&&p.disconnected)p.reconnect()},2500));
-  p.on('error',e=>{if(!mio()||e.type==='peer-unavailable'||e.type==='webrtc')return;estado=e.type==='unavailable-id'?'Recuperando la sala…':'Sin conexión para los móviles. Reintentando…';pinta();
-    if(p.destroyed||e.type==='unavailable-id')setTimeout(()=>{if(mio())red()},3000)});
+  p.on('error',e=>{if(!mio()||e.type==='peer-unavailable'||e.type==='webrtc')return;
+    if(p.destroyed||e.type==='unavailable-id')setTimeout(()=>{if(mio())directa()},4000)});
   p.on('connection',c=>{c.t=null;c.visto=Date.now();con.add(c);c.on('data',d=>{c.visto=Date.now();if(mio()&&d&&typeof d==='object')recibe(c,d)});c.on('close',()=>{con.delete(c);if(mio())pinta()});c.on('error',()=>{})})}
-function cierraSala(){const p=peer;peer=null;p?.destroy();con.clear();sala=null;estado='';guarda('sala',null)}
+function cierraSala(){cierraRele();const p=peer;peer=null;p?.destroy();con.clear();sala=null;estado='';guarda('sala',null)}
 function quitaEquipo(i){sala.eq.splice(i,1);for(const k in sala.jug){if(sala.jug[k]===i)delete sala.jug[k];else if(sala.jug[k]>i)sala.jug[k]--}for(const c of con)c.t=sala.jug[c.pid]??null;guarda('sala',sala);pinta()}
 const corta=(s,n)=>String(s??'').trim().slice(0,n);
+const hechas=new Set();
 function recibe(c,d){
-  if(d.a==='ping'){c.send({k:'pong'});return}
+  // El móvil dice cuál fue la última pantalla que recibió: si va atrasado, se le reenvía.
+  if(d.a==='ping'){if(c.pid&&d.r!==c.r)manda(c);else c.send({k:'pong'});return}
+  // Cada jugada se confirma y solo cuenta una vez, aunque el móvil la repita.
+  if(d.id){c.send({k:'ok',id:d.id});const h=c.pid+d.id;if(hechas.has(h))return;hechas.add(h);if(hechas.size>3000)hechas.delete(hechas.values().next().value)}
   if(d.a==='hola'){c.pid=corta(d.pid,40);for(const o of con)if(o!==c&&o.pid===c.pid){con.delete(o);o.close()}c.t=sala.jug[c.pid]??null;pinta();return}
   if(!c.pid)return;const une=t=>{sala.jug[c.pid]=c.t=t;guarda('sala',sala);pinta()};
   if(d.a==='crear'){const n=corta(d.n,18);if(E||!n||c.t!==null)return;const j=sala.eq.findIndex(x=>nor(x)===nor(n)&&x);if(j>=0)return une(j);if(sala.eq.length>=8)return;sala.eq.push(n);return une(sala.eq.length-1)}
@@ -119,9 +130,10 @@ function vista(c){const v={k:'v',t:c.t,sala:sala.code,eq:sala.eq.map((n,i)=>({n,
   if(E.fase==='finalres'){v.emp=E.emp;v.anios=E.anios;v.res=carta(E.cur)}
   if(E.fase==='fin')v.dial=E.eq[c.t].c.map(carta);
   return v}
-function reparte(){if(sala)for(const c of con)if(c.open&&c.pid)try{c.send(vista(c))}catch{}}
+function manda(c){try{const v=vista(c);v.r=c.r=(c.r||0)+1;c.send(v)}catch{}}
+function reparte(){if(sala)for(const c of con)if(c.open&&c.pid)manda(c)}
 let vivos='';
-setInterval(()=>{if(!sala)return;const v=sala.eq.map((_,i)=>+conectado(i)).join();if(v!==vivos){vivos=v;pinta()}
+setInterval(()=>{if(!sala)return;for(const c of con)if(c.m&&Date.now()-c.visto>25000)con.delete(c);const hay=rele.some(m=>m.ok)||peer?.open;if(!hay&&!estado){estado='Sin conexión para los móviles. Reintentando…';pinta()}else if(hay&&estado){estado='';pinta()}const v=sala.eq.map((_,i)=>+conectado(i)).join();if(v!==vivos){vivos=v;pinta()}
   if(E?.movil&&E.fase==='interfiere'){const q=Math.ceil((E.fin-Date.now())/1000),r=document.getElementById('reloj');if(q<=0||!pueden().length)cambia(resuelve);else if(r)r.textContent=q}},500);
 
 /* ---------- pantalla ---------- */
