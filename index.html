@@ -58,6 +58,15 @@ background:radial-gradient(ellipse at 50% 45%,#ffe3a0,var(--ambar) 45%,var(--amb
 .res a{color:var(--ambar);font-size:1.15rem}.cred{font-size:1rem!important;color:var(--tenue);margin-top:1.6rem}
 .aviso{text-align:center;font-size:1.3rem;color:var(--ambar)}
 .medio.r{gap:1.1rem}.medio.r .dial{height:18.5rem}.medio.r .carta img{width:min(88%,5.4rem)}.medio.r .carta.nueva{margin:1.6rem .2rem}.medio.r .res img{width:9.8rem;height:9.8rem}
+.esc{text-align:center}.esc .grande{font:700 4rem/1.1 var(--cond)}.esc.sol{display:flex;gap:2rem;align-items:center;justify-content:center;text-align:left}.esc img{width:9rem;height:9rem;border-radius:.6rem}.esc .anio{font:700 7.5rem/.9 var(--cond);color:var(--ambar)}.esc .tit{font:700 2.5rem/1.1 var(--cond);max-width:28rem}.esc .art{font-size:1.5rem;color:var(--tenue)}
+.vd{font:700 2rem/1.15 var(--cond);background:#2f8f5b;color:#fff;border-radius:.6rem;padding:.8rem 1.3rem}.vd.no{background:var(--aguja)}
+.filas{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.7rem}
+.jug{flex:1 1 0;min-height:0;max-height:13rem;display:flex;align-items:center;gap:1.2rem;padding:.5rem 1rem;border-radius:.8rem;background:var(--caja2);border:3px solid transparent}.jug.act{border-color:var(--ambar);background:#25574c}
+.quien{width:12rem;flex:none}.quien b{display:block;font:700 2rem/1.1 var(--cond);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.quien span{font-size:1.15rem;color:var(--tenue)}
+.tira{flex:1;min-width:0;display:flex;gap:.5rem;align-items:center}
+.fic{flex:0 1 9rem;min-width:0;text-align:center;border-radius:.5rem;padding:.4rem .3rem;background:var(--ambar);color:var(--tinta)}.fic strong{display:block;font:700 2.1rem/1 var(--cond)}.fic span{display:block;font-size:1rem;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fic img{display:block;width:4.6rem;height:4.6rem;object-fit:cover;border-radius:.3rem;margin:0 auto .3rem}
+.fic.nueva{background:#fff4d3;box-shadow:0 0 0 .25rem #2f8f5b}.fic.mala{background:var(--aguja);color:#fff}.fic.duda{background:#fff4d3;border:.25rem dashed var(--aguja);align-self:stretch;display:grid;place-items:center;flex-basis:6rem}.fic.duda strong{font-size:3.4rem;color:var(--aguja)}
+.aqui{flex:none;padding:.6rem .7rem}.mini .fic img{display:none}.mini .aqui{padding:.7rem .1rem;min-width:1.2rem;font-size:1.1rem}.mini .tira:has(.aqui){gap:.2rem}.mini .tira:has(.aqui) .fic{padding:.3rem .1rem}.mini .fic.duda{flex-basis:3.4rem;flex-shrink:0}.mini .jug{padding:.3rem 1rem}.mini .fic.duda strong{font-size:2.4rem}
 /* sala, desempate */
 small{font-size:.65em;font-weight:600;color:var(--tenue)}.marca small{margin-left:.6em}
 .reloj{display:inline-block;min-width:2.2em;border-radius:.3em;background:var(--ambar);color:var(--tinta);font-variant-numeric:tabular-nums}
@@ -76,8 +85,8 @@ dialog{margin:auto;border:0;border-radius:1.2rem;background:var(--caja2);color:v
 input,select{width:100%;background:var(--caja);border:2px solid var(--linea);border-radius:.5rem;padding:.6rem .9rem;font-size:1.25rem}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
 .fin{display:flex;flex-direction:column;gap:2rem;justify-content:center;flex:1}
-@media(max-width:800px){html{font-size:13px}#app{padding:1.2rem 1.2rem 2rem}kbd{display:none}.marca{white-space:nowrap}.barra .min{padding:.4rem}.frase{font-size:2.3rem}.dial{justify-content:flex-start!important;padding:0 .3rem}.carta strong{font-size:2.5rem}.res .anio{font-size:6rem}.ini{grid-template-columns:1fr;gap:2rem}.dial{overflow-x:auto;overflow-y:hidden}.carta{min-width:6rem}.hueco{min-width:2.6rem}.hueco .aguja{top:0;bottom:0}.hueco .et{top:.2rem}.res{flex-direction:column;text-align:center}}
+@media(max-width:800px){.jug{max-height:none;flex:none;flex-direction:column;align-items:stretch}.quien{width:auto}.tira{overflow-x:auto}.fic{flex:none;width:6.5rem}.esc.sol{flex-wrap:wrap}html{font-size:13px}#app{padding:1.2rem 1.2rem 2rem}kbd{display:none}.marca{white-space:nowrap}.barra .min{padding:.4rem}.frase{font-size:2.3rem}.dial{justify-content:flex-start!important;padding:0 .3rem}.carta strong{font-size:2.5rem}.res .anio{font-size:6rem}.ini{grid-template-columns:1fr;gap:2rem}.dial{overflow-x:auto;overflow-y:hidden}.carta{min-width:6rem}.hueco{min-width:2.6rem}.hueco .aguja{top:0;bottom:0}.hueco .et{top:.2rem}.res{flex-direction:column;text-align:center}}
 </style></head><body><div id="app"></div>
 <dialog id="dqr"></dialog>
-<script src="canciones.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=5"></script><script src="juego.js?v=5"></script>
+<script src="canciones.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=6"></script><script src="juego.js?v=6"></script>
 </body></html>
