@@ -399,7 +399,7 @@
 1964|Gigliola Cinquetti|Non ho l'età
 1964|The Kinks|You Really Got Me
 1964|The Supremes|Baby Love
-1965|The Temptations|My Girl
+1964|The Temptations|My Girl
 1965|Bob Dylan|Like a Rolling Stone
 1965|The Beatles|Help!
 1966|Percy Sledge|When a Man Loves a Woman
@@ -440,7 +440,7 @@
 1982|Iron Maiden|Run to the Hills
 1983|New Order|Blue Monday
 1983|Toto Cutugno|L'italiano
-1983|Kenny Loggins|Footloose
+1984|Kenny Loggins|Footloose
 1984|Bruce Springsteen|Born in the U.S.A.
 1984|Bronski Beat|Smalltown Boy
 1984|Laura Branigan|Self Control
@@ -449,13 +449,13 @@
 1985|Katrina and the Waves|Walking on Sunshine
 1986|Metallica|Master of Puppets
 1987|The Pogues|Fairytale of New York
-1987|Desireless|Voyage voyage
+1986|Desireless|Voyage voyage
 1989|Black Box|Ride on Time
 1990|Depeche Mode|Enjoy the Silence
 1990|George Michael|Freedom! '90
 1991|Red Hot Chili Peppers|Under the Bridge
 1991|Bryan Adams|(Everything I Do) I Do It for You
-1991|Salt-N-Pepa|Let's Talk About Sex
+1990|Salt-N-Pepa|Let's Talk About Sex
 1992|House of Pain|Jump Around
 1992|Dr. Alban|It's My Life
 1993|Aerosmith|Cryin'
@@ -464,7 +464,7 @@
 1994|Blur|Girls & Boys
 1996|Eros Ramazzotti|Più bella cosa
 1997|The Notorious B.I.G.|Mo Money Mo Problems
-1997|Andrea Bocelli|Time to Say Goodbye
+1996|Andrea Bocelli|Time to Say Goodbye
 1999|Christina Aguilera|Genie in a Bottle
 1999|Dr. Dre|Still D.R.E.
 1999|Alice Deejay|Better Off Alone
@@ -478,11 +478,11 @@
 2004|Snoop Dogg|Drop It Like It's Hot
 2005|Kanye West|Gold Digger
 2006|My Chemical Romance|Welcome to the Black Parade
-2007|Amy Winehouse|Back to Black
-2008|MGMT|Kids
-2009|Florence + The Machine|Dog Days Are Over
+2006|Amy Winehouse|Back to Black
+2007|MGMT|Kids
+2008|Florence + The Machine|Dog Days Are Over
 2009|David Guetta|When Love Takes Over
-2009|Taylor Swift|You Belong With Me
+2008|Taylor Swift|You Belong With Me
 2012|Loreen|Euphoria
 2012|Swedish House Mafia|Don't You Worry Child
 2013|Stromae|Papaoutai
@@ -505,9 +505,9 @@
 1977|Raffaella Carrà|Fiesta
 1978|Raffaella Carrà|Hay que venir al sur
 1978|Rubén Blades|Pedro Navaja
-1981|José Luis Perales|¿Y cómo es él?
+1982|José Luis Perales|¿Y cómo es él?
 1982|Barón Rojo|Resistiré
-1986|Miguel Bosé|Amante bandido
+1984|Miguel Bosé|Amante bandido
 1986|Los Toreros Muertos|Mi agüita amarilla
 1988|Dúo Dinámico|Resistiré
 1988|Georgie Dann|El chiringuito
@@ -517,9 +517,9 @@
 1998|Elvis Crespo|Suavemente
 2000|Mónica Naranjo|Sobreviviré
 2001|Manu Chao|Me gustas tú
-2002|Alex Ubago|Sin miedo a nada
-2003|Natalia Lafourcade|En el 2000
-2005|Don Omar|Dile
+2001|Alex Ubago|Sin miedo a nada
+2002|Natalia Lafourcade|En el 2000
+2003|Don Omar|Dile
 2005|Wisin & Yandel|Rakata
 2006|Julieta Venegas|Me voy
 2009|Aventura|Dile al amor
@@ -530,14 +530,14 @@
 2014|Pablo López|El mundo
 2015|Morat|Cómo te atreves
 2016|Carlos Vives|La bicicleta
-2016|Manuel Carrasco|Ya no
+2015|Manuel Carrasco|Ya no
 2017|Ozuna|Se preparó
 2018|Amaia|Tu canción
-2019|Pedro Capó|Calma
+2018|Pedro Capó|Calma
 2020|Ana Mena|Un clásico
 2021|Sebastián Yatra|Tacones rojos
 2023|Myke Towers|LALA
-2024|Nebulossa|ZORRA
+2023|Nebulossa|ZORRA
 #int
 1987|George Michael|Faith
 1998|Madonna|Ray of Light
