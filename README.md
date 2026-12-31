@@ -18,4 +18,9 @@ por enlace. La partida la lleva el móvil de quien la crea (`juego.js` corre ah�
 - `fuente/canciones.txt`: la lista a mano (`año|artista|título`). Para añadir canciones, escribe ahí la línea y ejecuta
   `cd fuente && node buscar.mjs && node montar.mjs`.
 
+Hay dos juegos, que se eligen al crear la partida:
+
+- **Ordena por años**: cada uno coloca la canción entre las suyas. Se puede jugar con o sin pilas (cambiar o robar canción).
+- **Adivina la canción**: el primero que pulsa escribe el título; si acierta, un punto. `titulos.js` decide si vale.
+
 Los audios no están guardados aquí: se escuchan desde el servicio público de Apple.
