@@ -2,16 +2,18 @@
 const $=document.getElementById('app'),COL=['#cf2a1b','#1f5fa8','#7a2f8f','#1d7a45','#a34700','#0f6f78','#a61e5b','#4d4d4d'];
 const WEB='https://naim919.github.io/el-dial/',MAXP=5,ESPERA=25,VIVO=10000;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem('dial-'+k))??d}catch{return d}};
-const guarda=(k,v)=>{try{localStorage.setItem('dial-'+k,JSON.stringify(v))}catch{}};
+// A distancia no hay tele: esta misma página lleva la partida, sin verse, dentro del móvil de quien la crea.
+const LEJOS=new URLSearchParams(location.search).has('anfitrion'),cl=k=>'dial-'+k+(LEJOS&&(k==='sala'||k==='partida2')?'-lejos':'');let dueno=null;
+const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(cl(k)))??d}catch{return d}};
+const guarda=(k,v)=>{try{localStorage.setItem(cl(k),JSON.stringify(v))}catch{}};
 const S=id=>CANCIONES.find(c=>c.id===id);
-let conf=lee('conf2',{modo:'movil',equipos:['Equipo 1','Equipo 2'],rondas:8,mezcla:'todo',desde:1950,hasta:2029});
+let conf=lee('conf2',{modo:matchMedia('(pointer:coarse) and (max-width:800px)').matches?'lejos':'movil',equipos:['Equipo 1','Equipo 2'],rondas:8,mezcla:'todo',desde:1950,hasta:2029});
 let E=null,hist=[],aviso='',sala=null,estado='';
 const salva=()=>guarda('partida2',E);
 
 /* ---------- música ---------- */
 const audio=new Audio();audio.preload='auto';let pedido=0;
-function suena(){const s=S(E.cur),n=++pedido;aviso='';audio.src=s.p;audio.play().catch(e=>{if(e.name==='NotAllowedError'&&n===pedido){aviso='Pulsa «Escuchar» en el ordenador para que suene.';pinta()}});
+function suena(){if(LEJOS)return;const s=S(E.cur),n=++pedido;aviso='';audio.src=s.p;audio.play().catch(e=>{if(e.name==='NotAllowedError'&&n===pedido){aviso='Pulsa «Escuchar» en el ordenador para que suene.';pinta()}});
   audio.onerror=()=>{if(n!==pedido)return;audio.onerror=()=>falla(n);
     // Si Apple ha movido el archivo, se pide la dirección nueva.
     const cb='dial_'+n;window[cb]=r=>{delete window[cb];if(n!==pedido)return;const p=r.results?.[0]?.previewUrl;if(p&&p!==s.p){audio.src=p;audio.play().catch(()=>{})}else falla(n)};
@@ -74,14 +76,14 @@ function elige(i){if(E.fase==='coloca')E.pos=i;else if(E.st!==null&&!ocupados().
 /* ---------- sala y móviles ---------- */
 let peer=null,rele=[];const con=new Set();
 const conectado=i=>[...con].some(c=>c.t===i&&c.open&&Date.now()-c.visto<VIVO);
-const enlace=()=>(location.protocol==='file:'?WEB:location.href.replace(/[^/]*([?#].*)?$/,''))+'movil.html?v=3#'+sala.code;
+const enlace=()=>(location.protocol==='file:'?WEB:location.href.replace(/[^/]*([?#].*)?$/,''))+'movil.html?v=4#'+sala.code;
 const nuevoCodigo=()=>[...crypto.getRandomValues(new Uint8Array(5))].map(b=>'ABCDEFGHJKMNPQRSTUVWXYZ'[b%23]).join('');
 function abreSala(){sala={code:nuevoCodigo(),eq:[],jug:{}};guarda('sala',sala);red();pinta()}
 // Cada móvil que escribe por el mensajero se trata como una conexión más.
 function abreRele(url){const cod=sala.code,m=new Mensajero(url,`eldial/${cod}/tv`,()=>{estado='';pinta()},o=>{if(!sala||sala.code!==cod||!rele.includes(m)||typeof o?.de!=='string'||!/^[a-z0-9]{8,20}$/.test(o.de)||!o.d||typeof o.d!=='object')return;
     let c=[...con].find(c=>c.m===m&&c.de===o.de);if(!c){if(con.size>60)return;c={m,de:o.de,t:null,open:true,send:d=>m.envia(`eldial/${cod}/m/${o.de}`,d),close(){this.open=false}};con.add(c)}
     c.visto=Date.now();if(!c.pid&&o.d.a!=='hola')return c.send({k:'quien'});recibe(c,o.d)},
-  ()=>{const i=rele.indexOf(m);if(i<0)return;rele.splice(i,1);for(const c of con)if(c.m===m)con.delete(c);setTimeout(()=>{if(sala?.code===cod)abreRele(url)},4000)});rele.push(m)}
+  ()=>{const i=rele.indexOf(m);if(i<0)return;rele.splice(i,1);for(const c of con)if(c.m===m)con.delete(c);setTimeout(()=>{if(sala?.code===cod)abreRele(url)},m.oido?600:4000)});rele.push(m)}
 const cierraRele=()=>{const r=rele;rele=[];r.forEach(m=>m.cierra())};
 function red(){cierraRele();con.clear();if(!sala)return;estado='Abriendo la sala…';MENSAJEROS.forEach(abreRele);directa()}
 function directa(){peer?.destroy();for(const c of con)if(!c.m)con.delete(c);if(!sala)return;const p=peer=new Peer('el-dial-'+sala.code.toLowerCase());
@@ -106,8 +108,14 @@ function recibe(c,d){
   if(d.a==='unir'){if(sala.eq[d.t]!==undefined)une(d.t);return}
   if(d.a==='cambiar'){delete sala.jug[c.pid];c.t=null;guarda('sala',sala);pinta();return}
   if(c.t===null)return;
-  if(d.a==='empieza'){if(!E&&c.t===0)empieza();return}
-  if(!E||d.s!==E.num+E.fase)return;const mio=c.t===E.turno,pos=Number.isInteger(d.pos)&&d.pos>=0&&d.pos<=act().c.length?d.pos:null;
+  if(d.a==='empieza'){if(!E&&jefe(c))empieza();return}
+  if(!E||d.s!==E.num+E.fase)return;
+  if(d.a==='revancha'){if(E.fase==='fin'&&jefe(c))empieza();return}
+  if(LEJOS){
+    if(d.a==='falla'){if(E.fase==='coloca'&&!E.gratis){E.gratis=true;salva();pinta()}return}
+    if(d.a==='dapila'){if(E.fase==='resultado'&&c.t!==E.turno)cambia(daPila);return}
+    if(d.a==='salta')return salta(c.t)}
+const mio=c.t===E.turno,pos=Number.isInteger(d.pos)&&d.pos>=0&&d.pos<=act().c.length?d.pos:null;
   if(E.fase==='coloca'&&mio){
     if(d.t||d.ar)E.resp={t:corta(d.t,80),a:corta(d.ar,80)};
     if(pos!==null)E.pos=pos;
@@ -117,15 +125,21 @@ function recibe(c,d){
     if(d.a==='interfiere'&&pos!==null&&!ocupados().includes(pos)){foto();E.eq[c.t].p--;E.steals.push({t:c.t,pos})}else if(d.a==='paso')E.paso.push(c.t);else return pinta();
     if(!pueden().length)resuelve();salva();return pinta()}
   if(d.a==='anio')return ponAnio(c.t,d.y);
-  if(d.a==='sigue'&&((E.fase==='resultado'&&mio)||(E.fase==='finalres'&&E.emp.includes(c.t))))sigue()}
-const carta=id=>{const s=S(id);return{y:s.y,t:s.t,a:s.a}};
+  if(d.a==='sigue'&&((E.fase==='resultado'&&(mio||LEJOS&&!conectado(E.turno)))||(E.fase==='finalres'&&E.emp.includes(c.t))))sigue()}
+const jefe=c=>LEJOS?c.pid===dueno:c.t===0;
+// Si a alguien se le va la conexión, los demás pueden seguir sin esperarle.
+function salta(t){if(E.fase==='coloca'&&t!==E.turno&&!conectado(E.turno)){E.fase='resultado';E.gana=null;E.saltado=true;salva();sigue()}
+  else if(E.fase==='final'){const q=E.emp.filter(conectado);if(!q.length||q.length===E.emp.length)return;E.emp=q;if(q.length===1){E.gana=q[0];return acaba()}if(q.every(i=>E.anios[i]))return descubreFinal();salva();pinta()}}
+function anfitriona(pid,cod){dueno=pid;conf.modo='movil';const s=lee('sala',null);if(cod&&s?.code===cod){sala=s;E=lee('partida2',null);if(E?.fin)E.fin=Date.now()+ESPERA*1000;red();pinta()}else{guarda('partida2',null);abreSala()}return sala.code}
+if(LEJOS){let ido=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)ido=Date.now();else if(ido&&Date.now()-ido>4000){if(E?.fin)E.fin=Date.now()+ESPERA*1000;[...rele].forEach(m=>m.cierra())}})}
+const carta=id=>{const s=S(id);return{y:s.y,t:s.t,a:s.a,...(LEJOS?{i:s.art}:{})}};
 // Lo que ve cada móvil. La canción que suena no se manda hasta descubrirla.
-function vista(c){const v={k:'v',t:c.t,sala:sala.code,eq:sala.eq.map((n,i)=>({n,on:conectado(i),...(E?{p:E.eq[i].p,c:E.eq[i].c.length}:{})}))};
+function vista(c){const v={k:'v',t:c.t,sala:sala.code,jefe:jefe(c),lejos:LEJOS,eq:sala.eq.map((n,i)=>({n,on:conectado(i),...(E?{p:E.eq[i].p,c:E.eq[i].c.length}:{})}))};
   if(!E)return{...v,fase:'sala',s:'sala'};
   Object.assign(v,{fase:E.fase,s:E.num+E.fase,ronda:E.ronda,R:E.R,turno:E.turno,gana:E.gana});if(c.t===null)return v;
-  const mio=c.t===E.turno;
-  if(E.fase==='coloca'||E.fase==='interfiere'){v.dial=E.eq[E.fase==='coloca'?c.t:E.turno].c.map(carta);v.pos=E.pos;v.gratis=E.gratis;v.ocup=ocupados();v.puede=E.fase==='interfiere'&&pueden().includes(c.t);v.hecho=E.steals.some(s=>s.t===c.t);if(mio)v.resp=E.resp}
-  if(E.fase==='resultado'){v.res=carta(E.cur);v.bonus=E.bonus;v.dial=E.eq[c.t].c.map(carta)}
+  const mio=c.t===E.turno;if(LEJOS&&E.fase!=='fin'){v.son=S(E.cur).p;v.caido=E.fase==='final'?E.emp.some(i=>!conectado(i)):!conectado(E.turno)}
+  if(E.fase==='coloca'||E.fase==='interfiere'){v.dial=E.eq[E.fase==='coloca'&&!LEJOS?c.t:E.turno].c.map(carta);v.pos=E.pos;v.marcas=[[E.pos,E.turno],...E.steals.map(s=>[s.pos,s.t])];if(LEJOS&&!mio)v.mias=E.eq[c.t].c.map(carta);if(E.fase==='interfiere')v.quedan=Math.max(0,Math.ceil((E.fin-Date.now())/1000));v.gratis=E.gratis;v.ocup=ocupados();v.puede=E.fase==='interfiere'&&pueden().includes(c.t);v.hecho=E.steals.some(s=>s.t===c.t);if(mio)v.resp=E.resp}
+  if(E.fase==='resultado'){v.res={...carta(E.cur),u:S(E.cur).u};v.bonus=E.bonus;v.dial=E.eq[LEJOS?E.gana??E.turno:c.t].c.map(carta);if(LEJOS)v.resp=E.resp}
   if(E.fase==='final'){v.emp=E.emp;v.puesto=E.anios[c.t]??null;v.listos=Object.keys(E.anios).map(Number)}
   if(E.fase==='finalres'){v.emp=E.emp;v.anios=E.anios;v.res=carta(E.cur)}
   if(E.fase==='fin')v.dial=E.eq[c.t].c.map(carta);
@@ -148,7 +162,7 @@ const pilas=p=>`<span class="pilas" role="img" aria-label="${p} pilas">${[...Arr
 function marcador(){const f=E.fase==='final'||E.fase==='finalres';return `<div class="equipos">${E.eq.map((e,i)=>`<div class="eq ${(f?E.emp.includes(i):i===E.turno)?'act':''}"><b>${esc(e.n)}${E.movil&&!conectado(i)?' <small>sin móvil</small>':''}</b><div class="pts"><span>${e.c.length} ${e.c.length===1?'canción':'canciones'}</span>${pilas(e.p)}</div></div>`).join('')}</div>`}
 const musica=()=>`<div class="tiempo"><i id="t"></i></div><div class="mandos"><button id="bplay" onclick="alterna()"><span>${audio.paused?'Escuchar':'Pausa'}</span><kbd>Espacio</kbd></button><button onclick="repite()">Desde el principio<kbd>R</kbd></button>`;
 const ficha=(s,v)=>`<div class="res"><img alt="" src="${s.art.replace('100x100','600x600')}"><div class="anio">${s.y}</div><div><p class="tit">${esc(s.t)}</p><p class="art">${esc(s.a)}</p><p class="ver">${v}</p>${s.u?`<a href="${s.u}" target="_blank" rel="noopener">Escuchar entera en Apple Music</a>`:''}</div></div>`;
-function pinta(){reparte();if(!E)return conf.modo==='movil'&&sala?pintaSala():inicio();let m='';const s=S(E.cur),a=act(),rem=remoto();
+function pinta(){reparte();if(LEJOS)return;if(!E)return conf.modo==='movil'&&sala?pintaSala():inicio();let m='';const s=S(E.cur),a=act(),rem=remoto();
   if(E.fase==='fin'){const g=E.eq[E.gana],o=[...E.eq].sort((x,y)=>(y===g)-(x===g)||y.c.length-x.c.length);$.innerHTML=`<div class="fin"><div><p class="frase" style="font-size:6rem">Gana ${esc(g.n)}</p><p class="sub">${o.map(e=>`${esc(e.n)}: ${e.c.length}`).join(' · ')}</p></div>${dial(g.c,false)}<div class="mandos"><button class="pri" onclick="empieza()">Otra partida</button><button onclick="E=null;pinta()">Cambiar equipos</button></div></div>`;return}
   if(E.fase==='coloca')m=`<div><p class="frase">${esc(a.n)}, ¿dónde va esta canción?</p><p class="sub">${rem?'Mueve la aguja en tu móvil y escribe título y artista para ganar una pila.':'Mueve la aguja (← → o tocando un hueco) y di en voz alta el título y el artista para ganar una pila.'}</p></div>${dial(a.c,true)}${musica()}${rem&&!E.gratis?'':`<button onclick="otra()" ${a.p<1&&!E.gratis?'disabled':''}>Cambiar canción${E.gratis?'':' (1 pila)'}</button>`}${rem?'':`<button class="pri" onclick="fija()">Fijar aquí<kbd>Intro</kbd></button>`}</div>`;
   if(E.fase==='interfiere')m=E.movil?`<div><p class="frase">¿Alguien cree que se equivoca? <span id="reloj" class="reloj">${Math.max(0,Math.ceil((E.fin-Date.now())/1000))}</span></p><p class="sub">Los demás podéis interferir desde el móvil. Deciden: ${pueden().map(i=>esc(E.eq[i].n)).join(', ')}.</p></div>${dial(a.c,true)}${musica()}<button class="pri" onclick="cambia(resuelve)">Descubrir ya<kbd>Intro</kbd></button></div>`
@@ -169,19 +183,19 @@ function verQR(){const d=document.getElementById('dqr');d.innerHTML=`<h2>Conecta
 function pintaSala(){const n=sala.eq.length;$.innerHTML=`<div class="barra"><span class="marca">El Dial</span><span><button class="min" onclick="pantalla()">Pantalla completa<kbd>F</kbd></button><button class="min" onclick="cierraSala();pinta()">Salir</button></span></div><div class="ini"><div class="invita"><h2>Escanead el código con el móvil</h2>${invita()}</div>
   <div class="panel"><h2>Equipos</h2>${estado?`<p class="aviso" style="text-align:left" role="status">${estado}</p>`:''}${n?sala.eq.map((x,i)=>`<div class="fila"><i style="background:${COL[i]}"></i><b>${esc(x)}</b><span>${conectado(i)?'Conectado':'Sin conexión'}</span><button class="min" aria-label="Quitar ${esc(x)}" onclick="quitaEquipo(${i})">✕</button></div>`).join(''):'<p class="sub" style="text-align:left">Aún no hay nadie. Cada persona puede jugar por su cuenta o unirse a un equipo.</p>'}
   <button class="pri" style="font-size:1.6rem" onclick="empieza()" ${n<2?'disabled':''}>${n<2?'Hacen falta dos equipos':'Empezar partida'}</button></div></div>`}
-function inicio(){const p=lee('partida2',null),mov=conf.modo==='movil',o=(l,v)=>l.map(([k,t])=>`<option value="${k}" ${k==v?'selected':''}>${t}</option>`).join(''),dec=[1950,1960,1970,1980,1990,2000,2010,2020];
+function inicio(){const p=lee('partida2',null),mov=conf.modo==='movil',lej=conf.modo==='lejos',o=(l,v)=>l.map(([k,t])=>`<option value="${k}" ${k==v?'selected':''}>${t}</option>`).join(''),dec=[1950,1960,1970,1980,1990,2000,2010,2020];
   $.innerHTML=`<div class="ini"><div><h1>El Dial</h1><p style="margin-top:1rem">Suena una canción en la tele. ¿Va antes o después de las que ya tienes?</p><ol><li>Cada equipo empieza con una canción y dos pilas, y todos juegan las mismas rondas.</li><li>En tu turno, lleva la aguja al hueco donde encaja su año. Si aciertas, te la quedas.</li><li>Si además sabes título y artista, ganas una pila. Sirve para cambiar de canción o interferir en el turno de otro.</li><li>Gana quien tenga más canciones. Si hay empate, suena una igual para todos y gana quien más se acerque al año.</li></ol><p class="cred">Fragmentos y portadas por cortesía de Apple Music. Juego independiente, sin relación con Apple.</p></div>
-  <div class="panel"><div class="modo" role="group" aria-label="Cómo jugar"><button aria-pressed="${mov}" onclick="conf.modo='movil';pinta()">Con móviles</button><button aria-pressed="${!mov}" onclick="conf.modo='teclado';pinta()">Solo con el ordenador</button></div>
-  ${mov?'':`<div><span class="lab">Equipos</span>${conf.equipos.map((n,i)=>`<div class="nom"><input aria-label="Nombre del equipo ${i+1}" maxlength="18" value="${esc(n)}" onchange="conf.equipos[${i}]=this.value.trim()||'Equipo ${i+1}'"><button aria-label="Quitar equipo ${i+1}" ${conf.equipos.length<2?'disabled':''} onclick="conf.equipos.splice(${i},1);pinta()">✕</button></div>`).join('')}
+  <div class="panel"><div class="modo" role="group" aria-label="Cómo jugar"><button aria-pressed="${mov}" onclick="conf.modo='movil';pinta()">En la tele, con móviles</button><button aria-pressed="${lej}" onclick="conf.modo='lejos';pinta()">A distancia</button><button aria-pressed="${!mov&&!lej}" onclick="conf.modo='teclado';pinta()">Solo un ordenador</button></div><p class="cred" style="margin:0">${mov?'La música y la partida se ven en la tele. Cada equipo juega desde su móvil.':lej?'Cada uno en su casa y en su móvil, todos en la misma partida y en directo. Invitas con un enlace.':'Todos delante de la misma pantalla, con el teclado.'}</p>
+  ${mov||lej?'':`<div><span class="lab">Equipos</span>${conf.equipos.map((n,i)=>`<div class="nom"><input aria-label="Nombre del equipo ${i+1}" maxlength="18" value="${esc(n)}" onchange="conf.equipos[${i}]=this.value.trim()||'Equipo ${i+1}'"><button aria-label="Quitar equipo ${i+1}" ${conf.equipos.length<2?'disabled':''} onclick="conf.equipos.splice(${i},1);pinta()">✕</button></div>`).join('')}
   <button style="margin-top:.6rem" ${conf.equipos.length>7?'disabled':''} onclick="conf.equipos.push('Equipo '+(conf.equipos.length+1));pinta()">Añadir equipo</button></div>`}
   <div class="dos"><label>Música<select onchange="conf.mezcla=this.value">${o([['todo','Mezcla'],['esp','En español'],['int','Internacional']],conf.mezcla)}</select></label><label>Rondas<select onchange="conf.rondas=+this.value">${o([3,4,5,6,7,8,9,10].map(n=>[n,n+' rondas']),conf.rondas)}</select></label>
   <label>Desde<select onchange="conf.desde=+this.value;if(conf.hasta<conf.desde)conf.hasta=conf.desde+9;pinta()">${o(dec.map(d=>[d,'Años '+d]),conf.desde)}</select></label><label>Hasta<select onchange="conf.hasta=+this.value;if(conf.desde>conf.hasta)conf.desde=conf.hasta-9;pinta()">${o(dec.map(d=>[d+9,'Años '+d]),conf.hasta)}</select></label></div>
-  <button class="pri" style="font-size:1.6rem" onclick="guarda('conf2',conf);${mov?'abreSala()':'empieza()'}">${mov?'Crear partida':'Empezar partida'}</button>${p?`<button onclick="retoma()">Continuar la partida a medias</button>`:''}<button class="min" onclick="pantalla()">Pantalla completa</button></div></div>`}
+  <button class="pri" style="font-size:1.6rem" onclick="guarda('conf2',conf);${mov?'abreSala()':lej?`location.href='movil.html?crear=1'`:'empieza()'}">${mov||lej?'Crear partida':'Empezar partida'}</button>${p?`<button onclick="retoma()">Continuar la partida a medias</button>`:''}<button class="min" onclick="pantalla()">Pantalla completa</button></div></div>`}
 function retoma(){E=lee('partida2',null);if(!E)return pinta();hist=[];if(E.fin)E.fin=Date.now()+ESPERA*1000;conf.modo=E.movil?'movil':'teclado';if(E.movil&&!peer){sala=lee('sala',null);if(sala)red()}if(!sala)E.movil=false;suena();pinta()}
 addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return;const k=e.key;if(k==='f'||k==='F')return pantalla();if(!E||E.fase==='fin')return;
   if(k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();if(!(E.fase==='coloca'&&remoto()))mueve(k==='ArrowLeft'?-1:1)}
   else if(k===' '){e.preventDefault();if(!e.repeat)alterna()}else if(k==='r'||k==='R')repite();
   else if(k==='Enter'){if(e.target.tagName==='BUTTON'&&!e.target.classList.contains('hueco'))return;e.preventDefault();if(!e.repeat)document.querySelector('.mandos .pri')?.click()}});
 // Que la pantalla no se apague durante la partida.
-const despierta=()=>navigator.wakeLock?.request('screen').catch(()=>{});addEventListener('click',despierta,{once:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)despierta()});
+const despierta=()=>LEJOS||navigator.wakeLock?.request('screen').catch(()=>{});addEventListener('click',despierta,{once:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)despierta()});
 pinta();

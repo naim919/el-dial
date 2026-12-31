@@ -10,10 +10,10 @@ class Mensajero{
     this.envia=(t,o)=>this.ok&&paq(0x30,[...tx(t),...te.encode(JSON.stringify(o))]);
     this.ws.binaryType='arraybuffer';this.ws.onopen=()=>paq(0x10,[...tx('MQTT'),4,2,0,40,...tx('eldial'+azar(12))]);
     this.ws.onclose=this.ws.onerror=()=>this.cierra();this.plazo=setTimeout(()=>this.ok||this.cierra(),8000);
-    this.ws.onmessage=m=>{const n=new Uint8Array(m.data),b=new Uint8Array(this.buf.length+n.length);b.set(this.buf);b.set(n,this.buf.length);this.buf=b;
+    this.oido=Date.now();this.ws.onmessage=m=>{this.oido=Date.now();const n=new Uint8Array(m.data),b=new Uint8Array(this.buf.length+n.length);b.set(this.buf);b.set(n,this.buf.length);this.buf=b;
       for(;;){const d=this.buf;let i=1,l=0,k=1,x;do{if(i>=d.length)return;x=d[i++];l+=(x&127)*k;k*=128}while(x&128);if(d.length<i+l)return;const c=d.subarray(i,i+l);this.buf=d.slice(i+l);const tipo=d[0]>>4;
         if(tipo===2){if(c[1])return this.cierra();paq(0x82,[0,1,...tx(tema),0])}
-        else if(tipo===9){if(c[2]===128)return this.cierra();this.ok=true;this.pul=setInterval(()=>paq(0xC0,[]),20000);alAbrir()}
+        else if(tipo===9){if(c[2]===128)return this.cierra();this.ok=true;this.pul=setInterval(()=>{if(Date.now()-this.oido>35000)return this.cierra();paq(0xC0,[])},12000);alAbrir()}
         else if(tipo===3){const h=c[0]*256+c[1];let o;try{o=JSON.parse(td.decode(c.subarray(2+h)))}catch{continue}alRecibir(o)}}}}
   cierra(){if(this.muerto)return;this.muerto=true;this.ok=false;clearInterval(this.pul);clearTimeout(this.plazo);try{this.ws?.close()}catch{}this.fin?.()}
 }
