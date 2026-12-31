@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12312b">
+<title>El Dial: mando</title>
+<style>
+:root{--caja:#12312b;--caja2:#1b443b;--linea:#3b6a5e;--crema:#f5ecd5;--tenue:#b3c8bb;--ambar:#f6c768;--ambar2:#e59a38;--tinta:#2a1605;--aguja:#cf2a1b;--cond:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif;--txt:"Avenir Next","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}body{min-height:100dvh;background:var(--caja);color:var(--crema);font:400 17px/1.4 var(--txt);-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;min-height:100dvh}
+header{display:flex;justify-content:space-between;gap:12px;align-items:center}header b{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h1{font:700 34px/1.1 var(--cond);text-wrap:balance}p{color:var(--tenue)}
+button,input{font:inherit;color:inherit;width:100%;border-radius:10px;border:2px solid var(--linea);min-height:50px;padding:10px 16px}
+button{background:var(--caja2);font-weight:600;touch-action:manipulation}button.pri{background:var(--ambar);border-color:var(--ambar);color:var(--tinta);font-size:20px}button:disabled{opacity:.45}
+button.min{width:auto;border:0;background:none;color:var(--tenue);min-height:44px;padding:0 4px}
+input{background:#0c241f;font-size:18px}:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}label{display:block;font-weight:600}label input{margin-top:4px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pilas{display:flex;gap:4px;flex:none}.pilas i{width:10px;height:20px;border:2px solid var(--ambar);border-radius:3px;opacity:.35}.pilas i.on{background:var(--ambar);opacity:1}
+.dial{background:linear-gradient(90deg,var(--ambar2),#fbd98c 50%,var(--ambar2));color:var(--tinta);border:6px solid #0a201c;border-radius:16px;padding:6px 14px}
+.c{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:3px 0}.c strong{font:700 36px/1 var(--cond);font-variant-numeric:tabular-nums}.c span{font-weight:600;line-height:1.2;overflow-wrap:anywhere}.c em{display:block;font-style:normal;font-weight:400;font-size:15px}
+.h{display:flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;border-radius:0;background:none;color:var(--tinta);font-size:15px;font-weight:600}.h::before,.h::after{content:"";flex:1;height:2px;background:#2a160555}
+.h.si::before,.h.si::after{height:5px;border-radius:3px;background:var(--aguja)}.h.si span{background:var(--aguja);color:#fff;border-radius:6px;padding:4px 12px;font-size:17px}.h:disabled{opacity:1}.h.oc{opacity:.6}
+.pie{position:sticky;bottom:0;background:var(--caja);padding:12px 0 calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;margin-top:auto}
+.anio{font:700 92px/1 var(--cond);color:var(--ambar)}.tit{font:700 28px/1.15 var(--cond);color:var(--crema)}.ver{font-weight:600;font-size:20px;color:var(--crema)}
+.fila{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--linea)}.y{font:700 60px/1 var(--cond);text-align:center;height:96px}
+.mal{color:var(--ambar)}
+</style></head><body><main id="app"></main>
+<script src="lib/peerjs.min.js"></script>
+<script>
+const $=document.getElementById('app'),q=new URLSearchParams(location.search).get('j')||'',K='dial-movil'+q;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const lee=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},pon=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+let pid=lee(K,'');if(!pid){pid=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');pon(K,pid)}
+let cod=location.hash.slice(1).toUpperCase(),V=null,peer=null,c=null,visto=0,est='',pos=null,ant='',txt={t:'',ar:'',n:'',y:'',cod:''},espera=false,fallos=0;
+
+/* ---------- conexión: si se corta (pantalla bloqueada, wifi…) vuelve sola ---------- */
+function conecta(){if(!cod)return pinta();visto=Date.now();est=V?'Reconectando…':'Conectando con la tele…';pinta();peer?.destroy();const p=peer=new Peer();
+  p.on('open',()=>{if(p!==peer)return;const x=c=p.connect('el-dial-'+cod.toLowerCase(),{reliable:true,serialization:'json'});
+    x.on('open',()=>{visto=Date.now();x.send({a:'hola',pid})});
+    x.on('data',d=>{if(p!==peer)return;visto=Date.now();fallos=0;if(d?.k==='v'){est='';recibe(d)}});
+    x.on('close',()=>{if(p===peer)visto=0})});
+  p.on('error',e=>{if(p!==peer)return;fallos++;est=e.type==='peer-unavailable'?'No encuentro esa partida. Comprueba que la tele la tiene abierta.':'Sin conexión. Reintentando…';visto=Date.now()-6000;pinta()})}
+setInterval(()=>{if(!cod)return;if(c?.open)try{c.send({a:'ping'})}catch{}if(Date.now()-visto>9000)conecta()},3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cod&&Date.now()-visto>4000)conecta();if(!document.hidden)luz()});
+const luz=()=>navigator.wakeLock?.request('screen').catch(()=>{});addEventListener('click',luz,{once:true});
+const manda=o=>{if(c?.open)c.send({...o,s:V?.s});else{est='Reconectando…';pinta()}};
+
+/* ---------- estado ---------- */
+function recibe(v){const nuevo=v.s!==V?.s;V=v;if(nuevo){pos=null;if(v.fase==='coloca'){txt.t=txt.ar='';if(v.turno===v.t)navigator.vibrate?.(200)}if(v.fase==='final')txt.y='';if(v.fase==='interfiere'&&v.puede)navigator.vibrate?.(80)}
+  if(v.fase==='coloca'&&v.turno===v.t){pos=v.pos;if(v.resp&&!txt.t&&!txt.ar){txt.t=v.resp.t;txt.ar=v.resp.a}}
+  const f=JSON.stringify(v)+est;if(f===ant)return;ant=f;
+  // Mientras se escribe no se repinta: se perdería el teclado.
+  if(!nuevo&&document.activeElement?.tagName==='INPUT'){espera=true;return}pinta()}
+addEventListener('focusout',()=>setTimeout(()=>{if(espera&&document.activeElement?.tagName!=='INPUT'){espera=false;pinta()}},150));
+const mueve=i=>{pos=i;if(V.fase==='coloca')manda({a:'mueve',pos});pinta()};
+const escribe=(k,el)=>{txt[k]=el.value};
+const guardaTxt=()=>manda({a:'texto',t:txt.t.trim(),ar:txt.ar.trim()});
+const fija=()=>manda({a:'fija',pos,t:txt.t.trim(),ar:txt.ar.trim()});
+const anio=()=>{const y=+txt.y;if(!Number.isInteger(y)||y<1900||y>2030){est='Escribe un año de cuatro cifras.';return pinta()}est='';document.activeElement?.blur();manda({a:'anio',y})};
+function entra(){cod=txt.cod.trim().toUpperCase().replace(/[^A-Z]/g,'');if(cod.length!==5){est='El código tiene 5 letras.';cod='';return pinta()}history.replaceState(null,'','#'+cod);conecta()}
+addEventListener('hashchange',()=>{cod=location.hash.slice(1).toUpperCase();V=null;conecta()});
+
+/* ---------- pantalla ---------- */
+const pilas=p=>`<span class="pilas" role="img" aria-label="${p} pilas">${[0,1,2,3,4].map(k=>`<i class="${k<p?'on':''}"></i>`).join('')}</span>`;
+function dial(l,vivo,oc=[]){const h=i=>vivo?`<button class="h ${pos===i?'si':oc.includes(i)?'oc':''}" ${oc.includes(i)?'disabled':''} aria-pressed="${pos===i}" onclick="mueve(${i})"><span>${pos===i?'Va aquí':oc.includes(i)?'Ocupado':'Poner aquí'}</span></button>`:'';
+  return `<div class="dial">${h(0)}${l.map((x,i)=>`<div class="c"><strong>${x.y}</strong><span>${esc(x.t)}<em>${esc(x.a)}</em></span></div>${h(i+1)}`).join('')}</div>`}
+function pinta(){let h='',v=V;const aviso=est?`<p class="mal" role="status">${esc(est)}</p>`:'';
+  if(!cod||(!v&&fallos>1))return $.innerHTML=`<h1>El Dial</h1><p>Escribe el código que sale en la tele.</p>${aviso}<label>Código<input autocapitalize="characters" autocomplete="off" maxlength="5" value="${esc(txt.cod)}" oninput="escribe('cod',this)" onkeydown="if(event.key==='Enter')entra()"></label><button class="pri" onclick="entra()">Entrar</button>`;
+  if(!v)return $.innerHTML=`<h1>El Dial</h1>${aviso}`;
+  if(v.t===null){const sala=v.fase==='sala';return $.innerHTML=`<h1>${sala?'¿Cómo os llamáis?':'¿En qué equipo estás?'}</h1>${aviso}${sala&&v.eq.length<8?`<label>Nombre del equipo o el tuyo<input maxlength="18" autocomplete="off" value="${esc(txt.n)}" oninput="escribe('n',this)" onkeydown="if(event.key==='Enter')crea()"></label><button class="pri" onclick="crea()">Entrar en la partida</button>`:''}${v.eq.length?`${sala?'<p>O únete a un equipo que ya está:</p>':''}${v.eq.map((e,i)=>`<button onclick="manda({a:'unir',t:${i}})">${esc(e.n)}</button>`).join('')}`:''}`}
+  const yo=v.eq[v.t],mio=v.turno===v.t,nom=i=>esc(v.eq[i].n);if(!yo)return;
+  const cab=`<header><b>${esc(yo.n)}</b>${yo.p===undefined?'<button class="min" onclick="manda({a:\'cambiar\'})">Cambiar de equipo</button>':pilas(yo.p)}</header>`;
+  if(v.fase==='sala')h=`<h1>Ya estáis dentro</h1><p>Mirad la tele: ahí suena la música y se ve la partida.</p><div>${v.eq.map(e=>`<div class="fila"><b>${esc(e.n)}</b><span>${e.on?'Conectado':'Sin conexión'}</span></div>`).join('')}</div>${v.t===0?`<button class="pri" ${v.eq.length<2?'disabled':''} onclick="manda({a:'empieza'})">${v.eq.length<2?'Falta otro equipo':'Empezar partida'}</button>`:'<p>Cuando estéis todos, se empieza desde la tele.</p>'}`;
+  if(v.fase==='coloca')h=mio?`<h1>¿Dónde va esta canción?</h1><p>Ronda ${v.ronda} de ${v.R}. Las más antiguas, arriba.</p>${dial(v.dial,true)}<div class="dos"><label>Título<input autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" value="${esc(txt.t)}" oninput="escribe('t',this)" onchange="guardaTxt()"></label><label>Artista<input autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" value="${esc(txt.ar)}" oninput="escribe('ar',this)" onchange="guardaTxt()"></label></div><p>Si aciertas los dos, ganas una pila.</p><div class="dos"><button onclick="manda({a:'repite'})">Repetir</button><button ${yo.p<1&&!v.gratis?'disabled':''} onclick="manda({a:'otra'})">Cambiar${v.gratis?'':' (1 pila)'}</button></div><div class="pie"><button class="pri" onclick="fija()">Fijar aquí</button></div>`
+    :`<h1>Juega ${nom(v.turno)}</h1><p>Escucha: si crees que se equivoca, luego podrás interferir.</p><p>Tu dial:</p>${dial(v.dial,false)}`;
+  if(v.fase==='interfiere')h=v.puede?`<h1>¿Se equivoca ${nom(v.turno)}?</h1><p>Elige otro hueco. Cuesta una pila, y si aciertas y ellos no, la canción es tuya.</p>${dial(v.dial,true,v.ocup)}<div class="pie dos"><button onclick="manda({a:'paso'})">Paso</button><button class="pri" ${pos===null||v.ocup.includes(pos)?'disabled':''} onclick="manda({a:'interfiere',pos})">Interferir</button></div>`
+    :`<h1>${mio?'Los demás están decidiendo':v.hecho?'Interferencia enviada':'Esperando al resto'}</h1><p>Ahora se descubre en la tele.</p>`;
+  if(v.fase==='resultado')h=`<div><p class="anio">${v.res.y}</p><p class="tit">${esc(v.res.t)}</p><p>${esc(v.res.a)}</p></div><p class="ver">${v.gana===v.t?'La canción es tuya':v.gana===null?'Nadie acierta':`Se la lleva ${nom(v.gana)}`}${mio&&v.bonus?'. Ganas una pila':''}</p>${dial(v.dial,false)}${mio?'<div class="pie"><button class="pri" onclick="manda({a:\'sigue\'})">Siguiente</button></div>':''}`;
+  if(v.fase==='final')h=v.emp.includes(v.t)?(v.puesto?`<h1>Has dicho ${v.puesto}</h1><p>Esperando a los demás. No lo digas en voz alta.</p>`:`<h1>Canción final</h1><p>¿De qué año es? Gana quien más se acerque. Que no te vean.</p><label>Año<input class="y" type="text" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(txt.y)}" oninput="escribe('y',this)" onkeydown="if(event.key==='Enter')anio()"></label><button class="pri" onclick="anio()">Enviar</button>`):`<h1>Desempate</h1><p>Se la juegan ${v.emp.map(nom).join(' y ')}.</p>`;
+  if(v.fase==='finalres')h=`<div><p class="anio">${v.res.y}</p><p class="tit">${esc(v.res.t)}</p><p>${esc(v.res.a)}</p></div><div>${v.emp.map(i=>`<div class="fila"><b>${nom(i)}</b><span>${v.anios[i]}</span></div>`).join('')}</div><p class="ver">${v.gana===null?'Siguen empatados':v.gana===v.t?'Eres quien más se acerca':`Gana ${nom(v.gana)}`}</p>${v.emp.includes(v.t)?'<div class="pie"><button class="pri" onclick="manda({a:\'sigue\'})">Siguiente</button></div>':''}`;
+  if(v.fase==='fin')h=`<h1>${v.gana===v.t?'¡Has ganado!':`Gana ${nom(v.gana)}`}</h1><div>${[...v.eq].sort((a,b)=>b.c-a.c).map(e=>`<div class="fila"><b>${esc(e.n)}</b><span>${e.c} canciones</span></div>`).join('')}</div><p>Tu dial:</p>${dial(v.dial,false)}`;
+  $.innerHTML=cab+aviso+h}
+const crea=()=>{const n=txt.n.trim();if(n)manda({a:'crear',n})};
+conecta();
+</script></body></html>

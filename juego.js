@@ -1,0 +1,175 @@
+/* El Dial: pantalla de la tele. Aquí vive la partida; los móviles solo mandan órdenes y reciben lo que pueden ver. */
+const $=document.getElementById('app'),COL=['#cf2a1b','#1f5fa8','#7a2f8f','#1d7a45','#a34700','#0f6f78','#a61e5b','#4d4d4d'];
+const WEB='https://naim919.github.io/el-dial/',MAXP=5,ESPERA=25,VIVO=10000;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem('dial-'+k))??d}catch{return d}};
+const guarda=(k,v)=>{try{localStorage.setItem('dial-'+k,JSON.stringify(v))}catch{}};
+const S=id=>CANCIONES.find(c=>c.id===id);
+let conf=lee('conf2',{modo:'movil',equipos:['Equipo 1','Equipo 2'],rondas:8,mezcla:'todo',desde:1950,hasta:2029});
+let E=null,hist=[],aviso='',sala=null,estado='';
+const salva=()=>guarda('partida2',E);
+
+/* ---------- música ---------- */
+const audio=new Audio();audio.preload='auto';let pedido=0;
+function suena(){const s=S(E.cur),n=++pedido;aviso='';audio.src=s.p;audio.play().catch(e=>{if(e.name==='NotAllowedError'&&n===pedido){aviso='Pulsa «Escuchar» en el ordenador para que suene.';pinta()}});
+  audio.onerror=()=>{if(n!==pedido)return;audio.onerror=()=>falla(n);
+    // Si Apple ha movido el archivo, se pide la dirección nueva.
+    const cb='dial_'+n;window[cb]=r=>{delete window[cb];if(n!==pedido)return;const p=r.results?.[0]?.previewUrl;if(p&&p!==s.p){audio.src=p;audio.play().catch(()=>{})}else falla(n)};
+    const j=document.createElement('script');j.src='https://itunes.apple.com/lookup?country=es&id='+s.id+'&callback='+cb;j.onerror=()=>falla(n);j.onload=()=>j.remove();document.head.append(j)}}
+function falla(n){if(n!==pedido)return;aviso='Esta canción no carga. Comprueba el wifi o cámbiala: no gasta pila.';E.gratis=true;pinta()}
+function alterna(){if(audio.paused){if(audio.ended)audio.currentTime=0;audio.play().catch(()=>{})}else audio.pause()}
+function repite(){audio.currentTime=0;audio.play().catch(()=>{})}
+for(const e of['play','pause','ended'])audio.addEventListener(e,()=>{const b=document.getElementById('bplay');if(b)b.firstChild.textContent=audio.paused?'Escuchar':'Pausa'});
+audio.addEventListener('timeupdate',()=>{const t=document.getElementById('t');if(t)t.style.width=100*audio.currentTime/(audio.duration||30)+'%'});
+
+/* ---------- ¿han escrito bien el título y el artista? (perdona erratas y tildes) ---------- */
+const nor=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' y ').replace(/[^a-z0-9]+/g,' ').trim();
+function dist(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]}
+const casi=(a,b)=>{a=a.replace(/ /g,'');b=b.replace(/ /g,'');return !!a&&!!b&&dist(a,b)<=Math.floor(b.length/4)};
+function bienTitulo(x,t){const d=nor(x),ops=[t,t.replace(/\(.*?\)|\[.*?\]/g,''),...[...t.matchAll(/\((.*?)\)/g)].map(m=>m[1]),t.split(':')[0]].map(nor).filter(Boolean);return ops.some(o=>casi(d,o))}
+function bienArtista(x,a){const d=nor(x),o=nor(a),no=/^(the|los|las|la|el|and|y|de|del|of|a|e)$/;if(casi(d,o)||casi(d.replace(/^(the|los|las|la|el) /,''),o.replace(/^(the|los|las|la|el) /,'')))return true;
+  const pal=o.split(' ').filter(w=>w.length>3&&!no.test(w)),dic=d.split(' ').filter(w=>w.length>3&&!no.test(w));return dic.length>0&&dic.every(w=>pal.some(p=>casi(w,p)))}
+
+/* ---------- reglas ---------- */
+const act=()=>E.eq[E.turno];
+const cabe=(cartas,pos,y)=>(pos===0||S(cartas[pos-1]).y<=y)&&(pos===cartas.length||y<=S(cartas[pos]).y);
+const mete=(cartas,id)=>{const i=cartas.findIndex(c=>S(c).y>S(id).y);cartas.splice(i<0?cartas.length:i,0,id)};
+function saca(){const f=c=>(conf.mezcla==='todo'||c.l===conf.mezcla)&&c.y>=conf.desde&&c.y<=conf.hasta;
+  const mesa=new Set([...E.eq.flatMap(e=>e.c),E.cur]);let usadas=new Set(lee('usadas',[]));
+  let p=CANCIONES.filter(c=>f(c)&&!usadas.has(c.id)&&!mesa.has(c.id));
+  if(!p.length){usadas=new Set();p=CANCIONES.filter(c=>f(c)&&!mesa.has(c.id))}
+  if(!p.length)p=CANCIONES.filter(c=>!mesa.has(c.id));
+  const s=p[Math.random()*p.length|0];usadas.add(s.id);guarda('usadas',[...usadas]);return s.id}
+function foto(){hist.push(JSON.stringify(E));if(hist.length>30)hist.shift()}
+function cambia(fn){foto();fn();salva();pinta()}
+function empieza(){const m=conf.modo==='movil',n=m?sala.eq:conf.equipos;if(m&&n.length<2)return;
+  E={movil:m,eq:n.map(n=>({n,p:2,c:[]})),R:conf.rondas,ronda:1,turno:0,cur:null,num:0};for(const e of E.eq)e.c.push(saca());hist=[];turno()}
+function turno(){Object.assign(E,{cur:saca(),num:E.num+1,fase:'coloca',steals:[],paso:[],st:null,gratis:false,bonus:false,gana:null,resp:null});E.pos=act().c.length>>1;salva();suena();pinta()}
+function otra(){if(!E.gratis&&act().p<1)return;foto();if(!E.gratis)act().p--;turno()}
+const ocupados=()=>[E.pos,...E.steals.map(s=>s.pos)];
+const huecos=()=>act().c.length+1>ocupados().length;
+const pueden=()=>huecos()?E.eq.map((e,i)=>i).filter(i=>i!==E.turno&&E.eq[i].p>0&&!E.steals.some(s=>s.t===i)&&!E.paso.includes(i)&&(!E.movil||conectado(i))):[];
+function fija(){cambia(()=>{if(pueden().length){E.fase='interfiere';E.fin=Date.now()+ESPERA*1000}else resuelve()})}
+function interfiere(t){cambia(()=>{E.st=t;E.sp=[...Array(act().c.length+1).keys()].find(i=>!ocupados().includes(i))})}
+function fijaInt(){cambia(()=>{E.eq[E.st].p--;E.steals.push({t:E.st,pos:E.sp});E.st=null})}
+function resuelve(){const s=S(E.cur),c=act().c;E.fase='resultado';E.st=null;
+  E.gana=cabe(c,E.pos,s.y)?E.turno:(E.steals.find(x=>cabe(c,x.pos,s.y))?.t??null);if(E.gana!==null)mete(E.eq[E.gana].c,E.cur);
+  if(E.resp?.t&&E.resp?.a&&bienTitulo(E.resp.t,s.t)&&bienArtista(E.resp.a,s.a))daPila()}
+function daPila(){if(E.bonus)return;E.bonus=true;act().p=Math.min(MAXP,act().p+1)}
+function sigue(){foto();if(E.fase==='finalres'){if(E.gana!==null)return acaba();return final(E.cerca)}
+  if(E.turno<E.eq.length-1)E.turno++;else if(E.ronda<E.R){E.ronda++;E.turno=0}else{const m=Math.max(...E.eq.map(e=>e.c.length)),g=E.eq.map((e,i)=>i).filter(i=>E.eq[i].c.length===m);
+    if(g.length===1){E.gana=g[0];return acaba()}return final(g)}
+  turno()}
+function acaba(){E.fase='fin';E.num++;audio.pause();guarda('partida2',null);pinta()}
+// Empate: una misma canción para todos los empatados. Gana quien más se acerque al año.
+function final(emp){Object.assign(E,{fase:'final',emp,anios:{},cur:saca(),num:E.num+1,gana:null,cerca:null});salva();suena();pinta()}
+const anioOk=y=>Number.isInteger(y)&&y>=1900&&y<=2030;
+function ponAnio(t,y){if(E.fase!=='final'||!E.emp.includes(t)||!anioOk(y))return;E.anios[t]=y;if(E.movil&&E.emp.every(i=>E.anios[i]))descubreFinal();else{salva();pinta()}}
+function descubreFinal(){if(!E.emp.every(i=>anioOk(E.anios[i])))return;cambia(()=>{const y=S(E.cur).y,d=i=>Math.abs(E.anios[i]-y),m=Math.min(...E.emp.map(d));E.cerca=E.emp.filter(i=>d(i)===m);E.gana=E.cerca.length===1?E.cerca[0]:null;E.fase='finalres'})}
+function deshace(){if(!hist.length)return;const antes=E.cur;E=JSON.parse(hist.pop());if(E.fin)E.fin=Date.now()+ESPERA*1000;salva();if(E.cur!==antes)suena();pinta()}
+function mueve(d){const n=act().c.length;if(E.fase==='coloca')E.pos=Math.max(0,Math.min(n,E.pos+d));
+  else if(E.fase==='interfiere'&&E.st!==null){let p=E.sp+d;while(p>=0&&p<=n&&ocupados().includes(p))p+=d;if(p<0||p>n)return;E.sp=p}else return;salva();pinta()}
+function elige(i){if(E.fase==='coloca')E.pos=i;else if(E.st!==null&&!ocupados().includes(i))E.sp=i;salva();pinta()}
+
+/* ---------- sala y móviles ---------- */
+let peer=null;const con=new Set();
+const conectado=i=>[...con].some(c=>c.t===i&&c.open&&Date.now()-c.visto<VIVO);
+const enlace=()=>(location.protocol==='file:'?WEB:location.href.replace(/[^/]*([?#].*)?$/,''))+'movil.html#'+sala.code;
+const nuevoCodigo=()=>[...crypto.getRandomValues(new Uint8Array(5))].map(b=>'ABCDEFGHJKMNPQRSTUVWXYZ'[b%23]).join('');
+function abreSala(){sala={code:nuevoCodigo(),eq:[],jug:{}};guarda('sala',sala);red();pinta()}
+function red(){peer?.destroy();con.clear();if(!sala)return;estado='Abriendo la sala…';const p=peer=new Peer('el-dial-'+sala.code.toLowerCase());
+  const mio=()=>peer===p;
+  p.on('open',()=>{if(mio()){estado='';pinta()}});
+  p.on('disconnected',()=>setTimeout(()=>{if(mio()&&!p.destroyed&&p.disconnected)p.reconnect()},2500));
+  p.on('error',e=>{if(!mio()||e.type==='peer-unavailable'||e.type==='webrtc')return;estado=e.type==='unavailable-id'?'Recuperando la sala…':'Sin conexión para los móviles. Reintentando…';pinta();
+    if(p.destroyed||e.type==='unavailable-id')setTimeout(()=>{if(mio())red()},3000)});
+  p.on('connection',c=>{c.t=null;c.visto=Date.now();con.add(c);c.on('data',d=>{c.visto=Date.now();if(mio()&&d&&typeof d==='object')recibe(c,d)});c.on('close',()=>{con.delete(c);if(mio())pinta()});c.on('error',()=>{})})}
+function cierraSala(){const p=peer;peer=null;p?.destroy();con.clear();sala=null;estado='';guarda('sala',null)}
+function quitaEquipo(i){sala.eq.splice(i,1);for(const k in sala.jug){if(sala.jug[k]===i)delete sala.jug[k];else if(sala.jug[k]>i)sala.jug[k]--}for(const c of con)c.t=sala.jug[c.pid]??null;guarda('sala',sala);pinta()}
+const corta=(s,n)=>String(s??'').trim().slice(0,n);
+function recibe(c,d){
+  if(d.a==='ping'){c.send({k:'pong'});return}
+  if(d.a==='hola'){c.pid=corta(d.pid,40);for(const o of con)if(o!==c&&o.pid===c.pid){con.delete(o);o.close()}c.t=sala.jug[c.pid]??null;pinta();return}
+  if(!c.pid)return;const une=t=>{sala.jug[c.pid]=c.t=t;guarda('sala',sala);pinta()};
+  if(d.a==='crear'){const n=corta(d.n,18);if(E||!n||c.t!==null)return;const j=sala.eq.findIndex(x=>nor(x)===nor(n)&&x);if(j>=0)return une(j);if(sala.eq.length>=8)return;sala.eq.push(n);return une(sala.eq.length-1)}
+  if(d.a==='unir'){if(sala.eq[d.t]!==undefined)une(d.t);return}
+  if(d.a==='cambiar'){delete sala.jug[c.pid];c.t=null;guarda('sala',sala);pinta();return}
+  if(c.t===null)return;
+  if(d.a==='empieza'){if(!E&&c.t===0)empieza();return}
+  if(!E||d.s!==E.num+E.fase)return;const mio=c.t===E.turno,pos=Number.isInteger(d.pos)&&d.pos>=0&&d.pos<=act().c.length?d.pos:null;
+  if(E.fase==='coloca'&&mio){
+    if(d.t||d.ar)E.resp={t:corta(d.t,80),a:corta(d.ar,80)};
+    if(pos!==null)E.pos=pos;
+    if(d.a==='fija')return fija();if(d.a==='otra')return otra();if(d.a==='repite')return repite();if(d.a==='alterna')return alterna();
+    salva();if(d.a==='mueve')pinta();return}
+  if(E.fase==='interfiere'&&pueden().includes(c.t)){
+    if(d.a==='interfiere'&&pos!==null&&!ocupados().includes(pos)){foto();E.eq[c.t].p--;E.steals.push({t:c.t,pos})}else if(d.a==='paso')E.paso.push(c.t);else return pinta();
+    if(!pueden().length)resuelve();salva();return pinta()}
+  if(d.a==='anio')return ponAnio(c.t,d.y);
+  if(d.a==='sigue'&&((E.fase==='resultado'&&mio)||(E.fase==='finalres'&&E.emp.includes(c.t))))sigue()}
+const carta=id=>{const s=S(id);return{y:s.y,t:s.t,a:s.a}};
+// Lo que ve cada móvil. La canción que suena no se manda hasta descubrirla.
+function vista(c){const v={k:'v',t:c.t,sala:sala.code,eq:sala.eq.map((n,i)=>({n,on:conectado(i),...(E?{p:E.eq[i].p,c:E.eq[i].c.length}:{})}))};
+  if(!E)return{...v,fase:'sala',s:'sala'};
+  Object.assign(v,{fase:E.fase,s:E.num+E.fase,ronda:E.ronda,R:E.R,turno:E.turno,gana:E.gana});if(c.t===null)return v;
+  const mio=c.t===E.turno;
+  if(E.fase==='coloca'||E.fase==='interfiere'){v.dial=E.eq[E.fase==='coloca'?c.t:E.turno].c.map(carta);v.pos=E.pos;v.gratis=E.gratis;v.ocup=ocupados();v.puede=E.fase==='interfiere'&&pueden().includes(c.t);v.hecho=E.steals.some(s=>s.t===c.t);if(mio)v.resp=E.resp}
+  if(E.fase==='resultado'){v.res=carta(E.cur);v.bonus=E.bonus;v.dial=E.eq[c.t].c.map(carta)}
+  if(E.fase==='final'){v.emp=E.emp;v.puesto=E.anios[c.t]??null;v.listos=Object.keys(E.anios).map(Number)}
+  if(E.fase==='finalres'){v.emp=E.emp;v.anios=E.anios;v.res=carta(E.cur)}
+  if(E.fase==='fin')v.dial=E.eq[c.t].c.map(carta);
+  return v}
+function reparte(){if(sala)for(const c of con)if(c.open&&c.pid)try{c.send(vista(c))}catch{}}
+let vivos='';
+setInterval(()=>{if(!sala)return;const v=sala.eq.map((_,i)=>+conectado(i)).join();if(v!==vivos){vivos=v;pinta()}
+  if(E?.movil&&E.fase==='interfiere'){const q=Math.ceil((E.fin-Date.now())/1000),r=document.getElementById('reloj');if(q<=0||!pueden().length)cambia(resuelve);else if(r)r.textContent=q}},500);
+
+/* ---------- pantalla ---------- */
+function dial(cartas,vivo){const ag=i=>{if(!vivo)return'';let o='';const m=(t,x)=>`<i class="aguja" style="--ag:${COL[t]}"></i><span class="et" style="--ag:${COL[t]}">${esc(x)}</span>`;
+    if(E.pos===i)o+=m(E.turno,act().n);for(const s of E.steals)if(s.pos===i)o+=m(s.t,E.eq[s.t].n);if(E.st!==null&&E.sp===i)o+=m(E.st,E.eq[E.st].n);return o};
+  const activo=vivo&&((E.fase==='coloca'&&!remoto())||E.st!==null);
+  const h=i=>{const a=cartas[i-1],b=cartas[i];return vivo?`<button class="hueco" ${activo?'':'disabled'} aria-label="${a&&b?`Entre ${S(a).y} y ${S(b).y}`:a?`Después de ${S(a).y}`:`Antes de ${S(b).y}`}" onclick="elige(${i})">${ag(i)}</button>`:''};
+  return `<div><div class="dial" style="--ta:${Math.min(4.6,34/cartas.length)}rem;justify-content:center">${h(0)}${cartas.map((id,i)=>{const s=S(id);return `<div class="carta ${id===E.cur?'nueva':''}"><img alt="" src="${s.art.replace('100x100','300x300')}" onerror="this.remove()"><strong>${s.y}</strong><span>${esc(s.t)}</span><em>${esc(s.a)}</em></div>${h(i+1)}`}).join('')}</div><div class="eje"><span>Más antiguas</span><span>Más recientes</span></div></div>`}
+// ¿Lo lleva un móvil? Si se desconecta, el ordenador recupera los mandos de ese turno.
+const remoto=()=>E.movil&&conectado(E.turno);
+const pilas=p=>`<span class="pilas" role="img" aria-label="${p} pilas">${[...Array(MAXP)].map((_,k)=>`<i class="${k<p?'on':''}"></i>`).join('')}</span>`;
+function marcador(){const f=E.fase==='final'||E.fase==='finalres';return `<div class="equipos">${E.eq.map((e,i)=>`<div class="eq ${(f?E.emp.includes(i):i===E.turno)?'act':''}"><b>${esc(e.n)}${E.movil&&!conectado(i)?' <small>sin móvil</small>':''}</b><div class="pts"><span>${e.c.length} ${e.c.length===1?'canción':'canciones'}</span>${pilas(e.p)}</div></div>`).join('')}</div>`}
+const musica=()=>`<div class="tiempo"><i id="t"></i></div><div class="mandos"><button id="bplay" onclick="alterna()"><span>${audio.paused?'Escuchar':'Pausa'}</span><kbd>Espacio</kbd></button><button onclick="repite()">Desde el principio<kbd>R</kbd></button>`;
+const ficha=(s,v)=>`<div class="res"><img alt="" src="${s.art.replace('100x100','600x600')}"><div class="anio">${s.y}</div><div><p class="tit">${esc(s.t)}</p><p class="art">${esc(s.a)}</p><p class="ver">${v}</p>${s.u?`<a href="${s.u}" target="_blank" rel="noopener">Escuchar entera en Apple Music</a>`:''}</div></div>`;
+function pinta(){reparte();if(!E)return conf.modo==='movil'&&sala?pintaSala():inicio();let m='';const s=S(E.cur),a=act(),rem=remoto();
+  if(E.fase==='fin'){const g=E.eq[E.gana],o=[...E.eq].sort((x,y)=>(y===g)-(x===g)||y.c.length-x.c.length);$.innerHTML=`<div class="fin"><div><p class="frase" style="font-size:6rem">Gana ${esc(g.n)}</p><p class="sub">${o.map(e=>`${esc(e.n)}: ${e.c.length}`).join(' · ')}</p></div>${dial(g.c,false)}<div class="mandos"><button class="pri" onclick="empieza()">Otra partida</button><button onclick="E=null;pinta()">Cambiar equipos</button></div></div>`;return}
+  if(E.fase==='coloca')m=`<div><p class="frase">${esc(a.n)}, ¿dónde va esta canción?</p><p class="sub">${rem?'Mueve la aguja en tu móvil y escribe título y artista para ganar una pila.':'Mueve la aguja (← → o tocando un hueco) y di en voz alta el título y el artista para ganar una pila.'}</p></div>${dial(a.c,true)}${musica()}${rem&&!E.gratis?'':`<button onclick="otra()" ${a.p<1&&!E.gratis?'disabled':''}>Cambiar canción${E.gratis?'':' (1 pila)'}</button>`}${rem?'':`<button class="pri" onclick="fija()">Fijar aquí<kbd>Intro</kbd></button>`}</div>`;
+  if(E.fase==='interfiere')m=E.movil?`<div><p class="frase">¿Alguien cree que se equivoca? <span id="reloj" class="reloj">${Math.max(0,Math.ceil((E.fin-Date.now())/1000))}</span></p><p class="sub">Los demás podéis interferir desde el móvil. Deciden: ${pueden().map(i=>esc(E.eq[i].n)).join(', ')}.</p></div>${dial(a.c,true)}${musica()}<button class="pri" onclick="cambia(resuelve)">Descubrir ya<kbd>Intro</kbd></button></div>`
+    :E.st===null?`<div><p class="frase">¿Alguien cree que se equivoca?</p><p class="sub">Interferir cuesta una pila. Si ${esc(a.n)} falla y tú aciertas, la canción es tuya.</p></div>${dial(a.c,true)}${musica()}${pueden().map(i=>`<button onclick="interfiere(${i})">Interfiere ${esc(E.eq[i].n)}</button>`).join('')}<button class="pri" onclick="cambia(resuelve)">Descubrir<kbd>Intro</kbd></button></div>`
+    :`<div><p class="frase">${esc(E.eq[E.st].n)}, ¿dónde la pondrías tú?</p><p class="sub">Elige un hueco libre.</p></div>${dial(a.c,true)}${musica()}<button onclick="deshace()">Mejor no</button><button class="pri" onclick="fijaInt()">Fijar aquí<kbd>Intro</kbd></button></div>`;
+  if(E.fase==='resultado'){const g=E.gana,v=g===E.turno?`Acierto de ${esc(a.n)}`:g!==null?`${esc(E.eq[g].n)} se lleva la canción`:'Nadie acierta: la canción se descarta',ult=E.turno===E.eq.length-1&&E.ronda===E.R;
+    const r=E.movil&&E.resp?`<br><small>${esc(a.n)} escribió: ${esc(E.resp.t||'sin título')}, ${esc(E.resp.a||'sin artista')}${E.bonus?'. Gana una pila':''}</small>`:'';
+    m=`${ficha(s,v+r)}${dial(E.eq[g??E.turno].c,false)}${musica()}<button onclick="cambia(daPila)" ${E.bonus||a.p>=MAXP?'disabled':''}>${E.bonus?'Pila ganada':E.movil?`Dar la pila a ${esc(a.n)}`:`${esc(a.n)} dijo título y artista (+1 pila)`}</button><button class="pri" onclick="sigue()">${ult?'Ver resultado':'Siguiente turno'}<kbd>Intro</kbd></button></div>`}
+  if(E.fase==='final')m=`<div><p class="frase">Empate. Canción final</p><p class="sub">Es la misma para todos: gana quien más se acerque al año.${E.movil?' Escribidlo en secreto en el móvil.':' Apuntadlo en un papel y escribidlo aquí cuando lo tengáis todos.'}</p></div><div class="anios">${E.emp.map(i=>`<div class="ta"><b>${esc(E.eq[i].n)}</b>${E.movil&&conectado(i)?`<span>${E.anios[i]?'Listo':'Pensando'}</span>`:`<input type="number" inputmode="numeric" min="1900" max="2030" placeholder="Año" aria-label="Año de ${esc(E.eq[i].n)}" value="${E.anios[i]??''}" onchange="ponAnio(${i},+this.value)">`}</div>`).join('')}</div>${musica()}${E.movil&&E.emp.every(conectado)?'':'<button class="pri" onclick="descubreFinal()">Descubrir</button>'}</div>`;
+  if(E.fase==='finalres')m=`${ficha(s,E.gana!==null?`${esc(E.eq[E.gana].n)} es quien más se acerca`:'Siguen empatados: otra canción')}<div class="anios">${E.emp.map(i=>{const d=Math.abs(E.anios[i]-s.y);return `<div class="ta ${E.cerca.includes(i)?'mejor':''}"><b>${esc(E.eq[i].n)}</b><strong>${E.anios[i]}</strong><span>${d?`A ${d} ${d===1?'año':'años'}`:'Año exacto'}</span></div>`}).join('')}</div>${musica()}<button class="pri" onclick="sigue()">${E.gana!==null?'Ver ganador':'Otra canción final'}<kbd>Intro</kbd></button></div>`;
+  const r=E.fase.startsWith('final')?'Desempate':`Ronda ${E.ronda} de ${E.R}`;
+  $.innerHTML=`<div class="barra"><span class="marca">El Dial <small>${r}</small></span><span>${E.movil?'<button class="min" onclick="verQR()">Conectar un móvil</button>':''}<button class="min" onclick="deshace()" ${hist.length?'':'disabled'}>Deshacer</button><button class="min" onclick="pantalla()">Pantalla completa<kbd>F</kbd></button><button class="min" onclick="salir()">Salir</button></span></div>${marcador()}<div class="medio ${E.fase==='resultado'||E.fase==='finalres'?'r':''}">${aviso||E.movil&&estado?`<p class="aviso" role="status">${aviso||estado}</p>`:''}${m}</div>`}
+function salir(){audio.pause();pedido++;E=null;pinta()}
+function pantalla(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
+function qr(){const q=qrcode(0,'M');q.addData(enlace());q.make();return q.createSvgTag({cellSize:8,margin:16,scalable:true})}
+const invita=()=>`<div class="qr">${qr()}</div><p class="sub" style="text-align:left">O entra en <b>${esc(enlace().replace(/^https?:\/\//,'').replace(/#.*/,''))}</b><br>con el código <b class="cod">${sala.code}</b></p>`;
+function verQR(){const d=document.getElementById('dqr');d.innerHTML=`<h2>Conectar un móvil</h2>${invita()}<button class="pri" onclick="this.closest('dialog').close()">Cerrar</button>`;d.showModal()}
+function pintaSala(){const n=sala.eq.length;$.innerHTML=`<div class="barra"><span class="marca">El Dial</span><span><button class="min" onclick="pantalla()">Pantalla completa<kbd>F</kbd></button><button class="min" onclick="cierraSala();pinta()">Salir</button></span></div><div class="ini"><div class="invita"><h2>Escanead el código con el móvil</h2>${invita()}</div>
+  <div class="panel"><h2>Equipos</h2>${estado?`<p class="aviso" style="text-align:left" role="status">${estado}</p>`:''}${n?sala.eq.map((x,i)=>`<div class="fila"><i style="background:${COL[i]}"></i><b>${esc(x)}</b><span>${conectado(i)?'Conectado':'Sin conexión'}</span><button class="min" aria-label="Quitar ${esc(x)}" onclick="quitaEquipo(${i})">✕</button></div>`).join(''):'<p class="sub" style="text-align:left">Aún no hay nadie. Cada persona puede jugar por su cuenta o unirse a un equipo.</p>'}
+  <button class="pri" style="font-size:1.6rem" onclick="empieza()" ${n<2?'disabled':''}>${n<2?'Hacen falta dos equipos':'Empezar partida'}</button></div></div>`}
+function inicio(){const p=lee('partida2',null),mov=conf.modo==='movil',o=(l,v)=>l.map(([k,t])=>`<option value="${k}" ${k==v?'selected':''}>${t}</option>`).join(''),dec=[1950,1960,1970,1980,1990,2000,2010,2020];
+  $.innerHTML=`<div class="ini"><div><h1>El Dial</h1><p style="margin-top:1rem">Suena una canción en la tele. ¿Va antes o después de las que ya tienes?</p><ol><li>Cada equipo empieza con una canción y dos pilas, y todos juegan las mismas rondas.</li><li>En tu turno, lleva la aguja al hueco donde encaja su año. Si aciertas, te la quedas.</li><li>Si además sabes título y artista, ganas una pila. Sirve para cambiar de canción o interferir en el turno de otro.</li><li>Gana quien tenga más canciones. Si hay empate, suena una igual para todos y gana quien más se acerque al año.</li></ol><p class="cred">Fragmentos y portadas por cortesía de Apple Music. Juego independiente, sin relación con Apple.</p></div>
+  <div class="panel"><div class="modo" role="group" aria-label="Cómo jugar"><button aria-pressed="${mov}" onclick="conf.modo='movil';pinta()">Con móviles</button><button aria-pressed="${!mov}" onclick="conf.modo='teclado';pinta()">Solo con el ordenador</button></div>
+  ${mov?'':`<div><span class="lab">Equipos</span>${conf.equipos.map((n,i)=>`<div class="nom"><input aria-label="Nombre del equipo ${i+1}" maxlength="18" value="${esc(n)}" onchange="conf.equipos[${i}]=this.value.trim()||'Equipo ${i+1}'"><button aria-label="Quitar equipo ${i+1}" ${conf.equipos.length<2?'disabled':''} onclick="conf.equipos.splice(${i},1);pinta()">✕</button></div>`).join('')}
+  <button style="margin-top:.6rem" ${conf.equipos.length>7?'disabled':''} onclick="conf.equipos.push('Equipo '+(conf.equipos.length+1));pinta()">Añadir equipo</button></div>`}
+  <div class="dos"><label>Música<select onchange="conf.mezcla=this.value">${o([['todo','Mezcla'],['esp','En español'],['int','Internacional']],conf.mezcla)}</select></label><label>Rondas<select onchange="conf.rondas=+this.value">${o([3,4,5,6,7,8,9,10].map(n=>[n,n+' rondas']),conf.rondas)}</select></label>
+  <label>Desde<select onchange="conf.desde=+this.value;if(conf.hasta<conf.desde)conf.hasta=conf.desde+9;pinta()">${o(dec.map(d=>[d,'Años '+d]),conf.desde)}</select></label><label>Hasta<select onchange="conf.hasta=+this.value;if(conf.desde>conf.hasta)conf.desde=conf.hasta-9;pinta()">${o(dec.map(d=>[d+9,'Años '+d]),conf.hasta)}</select></label></div>
+  <button class="pri" style="font-size:1.6rem" onclick="guarda('conf2',conf);${mov?'abreSala()':'empieza()'}">${mov?'Crear partida':'Empezar partida'}</button>${p?`<button onclick="retoma()">Continuar la partida a medias</button>`:''}<button class="min" onclick="pantalla()">Pantalla completa</button></div></div>`}
+function retoma(){E=lee('partida2',null);if(!E)return pinta();hist=[];if(E.fin)E.fin=Date.now()+ESPERA*1000;conf.modo=E.movil?'movil':'teclado';if(E.movil&&!peer){sala=lee('sala',null);if(sala)red()}if(!sala)E.movil=false;suena();pinta()}
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return;const k=e.key;if(k==='f'||k==='F')return pantalla();if(!E||E.fase==='fin')return;
+  if(k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();if(!(E.fase==='coloca'&&remoto()))mueve(k==='ArrowLeft'?-1:1)}
+  else if(k===' '){e.preventDefault();if(!e.repeat)alterna()}else if(k==='r'||k==='R')repite();
+  else if(k==='Enter'){if(e.target.tagName==='BUTTON'&&!e.target.classList.contains('hueco'))return;e.preventDefault();if(!e.repeat)document.querySelector('.mandos .pri')?.click()}});
+// Que la pantalla no se apague durante la partida.
+const despierta=()=>navigator.wakeLock?.request('screen').catch(()=>{});addEventListener('click',despierta,{once:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden)despierta()});
+pinta();
